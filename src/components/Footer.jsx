@@ -1,9 +1,9 @@
 const Footer = () => {
   return (
     <footer className="footer-container">
-      <p>&copy; {new Date().getFullYear()} Yuraddin </p>
+      <p>© 2026 Yuraddin (Yurr)</p>
     </footer>
-  );
-};
+  )
+}
 
-export default Footer;
+export default Footer

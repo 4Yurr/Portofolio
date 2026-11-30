@@ -1,76 +1,81 @@
-import { motion } from 'framer-motion';
-// Import ikon yang kamu gunakan
-import { FaReact, FaPython, FaFigma, FaNodeJs } from 'react-icons/fa';
-import { SiTailwindcss, SiTensorflow } from 'react-icons/si';
+import { motion as Motion } from 'framer-motion'
+
+const experiences = [
+  {
+    number: '01',
+    type: 'Magang',
+    role: 'Intern MBKM',
+    organization: 'BPJS Ketenagakerjaan Cabang Banda Aceh',
+    detail: 'Portal Magang — React, TypeScript, Supabase, Google Drive API.',
+  },
+  {
+    number: '02',
+    type: 'Organisasi',
+    role: 'Ketua Divisi PSDM',
+    organization: 'HIMATEKKOM USK (Kabinet Nirantara 2026)',
+    detail: 'Computer Study Session · Tekkom Learning Bootcamp · Computer Achievement Center.',
+  },
+  {
+    number: '03',
+    type: 'Komunitas',
+    role: 'Pengurus',
+    organization: 'Esports Indonesia (ESI) Provinsi Aceh (2024–2028)',
+    detail: 'Turnamen regional dan nasional · Catoe Rimung Digital.',
+  },
+  {
+    number: '04',
+    type: 'Laboratorium',
+    role: 'Asisten Laboratorium',
+    organization: 'Teknik Komputer USK',
+    detail: 'Pemrograman Python & Human-Computer Interaction.',
+  },
+]
 
 const About = () => {
   return (
     <section className="section-container" id="about">
-      <motion.div 
+      <Motion.div
         className="about-content"
-        initial={{ opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 32 }}
         whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+        viewport={{ once: true, amount: 0.18 }}
       >
-        <h2>Tentang Saya</h2>
-        
-        <div className="about-text-container">
-          <p>
-            Mahasiswa Teknik Komputer dengan fokus pada pengembangan aplikasi mobile, web, serta desain UI/UX, dan ketertarikan yang berkembang pada bidang Artificial Intelligence, Machine Learning, dan Computer Vision. Berpengalaman sebagai asisten mata kuliah Pemrograman Python selama dua semester dan sebagai asisten HCI (Human-Computer Interaction) selama satu semester, dengan keterlibatan aktif dalam pengembangan kemampuan teknis dan pemahaman interaksi manusia dan sistem.
-          </p>
-          <p>
-            Memiliki kemampuan dalam pemrograman, perancangan antarmuka, serta kolaborasi tim dalam berbagai proyek akademik dan pribadi. Saat ini secara aktif memperluas kompetensi di bidang AI dan data-driven development untuk membangun solusi yang lebih adaptif dan cerdas.
+        <div className="section-heading">
+          <p className="section-kicker">About Me</p>
+          <h2 className="section-title">Karya, peran, dan proses belajar.</h2>
+          <p className="section-copy">
+            Saya belajar lewat membangun: dari aplikasi web dan sistem IoT sampai proses
+            kolaborasi yang membuat produk terasa selesai.
           </p>
         </div>
 
-        {/* --- AREA TECH STACK DOCK (MAC STYLE) --- */}
-        <div className="tech-stack-section">
-          <h4 className="tech-title">Software & Bahasa yang saya kuasai</h4>
-          
-          <div className="tech-dock">
-            {/* React */}
-            <div className="tech-item">
-              <FaReact color="#61DAFB" />
-              <span className="tooltip">React</span>
-            </div>
+        <div className="about-grid">
+          <div className="about-intro-card">
+            <p>
+              Mahasiswa S1 Teknik Komputer USK dengan fokus pada pengembangan aplikasi web,
+              AIoT, dan pengalaman pengguna. Saya nyaman bekerja di tim lintas fungsi,
+              menerjemahkan kebutuhan menjadi antarmuka dan sistem yang benar-benar dipakai.
+            </p>
+          </div>
 
-            {/* Python */}
-            <div className="tech-item">
-              <FaPython color="#3776AB" />
-              <span className="tooltip">Python</span>
-            </div>
-
-            {/* Tailwind */}
-            <div className="tech-item">
-              <SiTailwindcss color="#06B6D4" />
-              <span className="tooltip">Tailwind</span>
-            </div>
-
-            {/* Figma */}
-            <div className="tech-item">
-              <FaFigma color="#F24E1E" />
-              <span className="tooltip">Figma</span>
-            </div>
-
-            {/* TensorFlow */}
-            <div className="tech-item">
-              <SiTensorflow color="#FF6F00" />
-              <span className="tooltip">TensorFlow</span>
-            </div>
-
-            {/* Node JS */}
-            <div className="tech-item">
-              <FaNodeJs color="#339933" />
-              <span className="tooltip">Node.js</span>
-            </div>
+          <div className="experience-grid" id="experience">
+            {experiences.map((experience) => (
+              <article key={experience.number} className="experience-card">
+                <span className="experience-number">{experience.number}</span>
+                <div>
+                  <span className="experience-type">{experience.type}</span>
+                  <h3>{experience.role}</h3>
+                  <p className="experience-org">{experience.organization}</p>
+                  <p>{experience.detail}</p>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
-        {/* ----------------------------------------- */}
-
-      </motion.div>
+      </Motion.div>
     </section>
-  );
-};
+  )
+}
 
-export default About;
+export default About

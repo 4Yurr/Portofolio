@@ -1,60 +1,99 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react'
+import { navigateToSection } from './PageTransition'
+
+const navItems = [
+  { target: 'home', labelEn: 'Home', labelId: 'Home' },
+  { target: 'about-me', labelEn: 'About Me', labelId: 'About Me' },
+  { target: 'tech-stack', labelEn: 'Tech Stack', labelId: 'Tech Stack' },
+  { target: 'works', labelEn: 'Work', labelId: 'Karya' },
+  { target: 'experience', labelEn: 'Organization & Experience', labelId: 'Organisasi & Pengalaman' },
+  { target: 'achievements', labelEn: 'Achievement', labelId: 'Achievement' },
+]
 
 const Navigasi = () => {
-  // State untuk melacak bahasa yang sedang aktif (default: ID)
-  const [lang, setLang] = useState('ID');
+  const [active, setActive] = useState('home')
+  const [lang, setLang] = useState('ID')
 
-// Fungsi untuk mengubah bahasa (Versi Final Anti-Nyangkut)
+  useEffect(() => {
+    const hash = window.location.hash.replace('#', '')
+    setActive(navItems.some((item) => item.target === hash) ? hash : 'home')
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting)
+        if (!visible.length) return
+
+        visible.sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        setActive(visible[0].target.id)
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: [0, 0.25, 0.5, 1] },
+    )
+
+    navItems.forEach((item) => {
+      const element = document.getElementById(item.target)
+      if (element) observer.observe(element)
+    })
+
+    return () => observer.disconnect()
+  }, [])
+
   const toggleLanguage = () => {
-    const targetLang = lang === 'ID' ? 'EN' : 'ID';
-    
-    // Cari elemen dropdown Google Translate rahasia
-    const googleSelect = document.querySelector('.goog-te-combo');
-    
-    if (googleSelect) {
-      if (targetLang === 'EN') {
-        // 1. Jika mau ke Inggris, suruh Google bekerja
-        googleSelect.value = 'en';
-        googleSelect.dispatchEvent(new Event('change'));
-        
-        // Ubah tampilan tombol menjadi EN
-        setLang(targetLang);
-      } else {
-        // 2. Jika kembali ke ID, HANCURKAN ingatan Google
-        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + window.location.hostname;
-        
-        // 3. Muat ulang (refresh) halaman secara instan untuk membersihkan sisa terjemahan robot.
-        // Karena ini React, state akan otomatis kembali ke 'ID' dan teks aslimu 100% kembali normal!
-        window.location.reload();
-      }
-    } else {
-      console.log("Mesin Google belum siap dimuat, coba klik lagi sebentar.");
-    }
-  };
+    const targetLang = lang === 'ID' ? 'EN' : 'ID'
+    setLang(targetLang)
+    document.documentElement.lang = targetLang === 'EN' ? 'en' : 'id'
+
+    const googleSelect = document.querySelector('.goog-te-combo')
+    if (!googleSelect) return
+
+    googleSelect.value = targetLang === 'EN' ? 'en' : 'id'
+    googleSelect.dispatchEvent(new Event('change'))
+  }
+
+  const handleNavClick = (event, target) => {
+    event.preventDefault()
+    setActive(target)
+    navigateToSection(target)
+  }
 
   return (
     <nav className="navbar">
-      {/* Tambahkan translate="no" agar nama logomu tidak ikut diterjemahkan */}
-      <a href="#home" className="nav-logo" translate="no">Yur</a>
+      <a
+        href="#home"
+        className="nav-logo"
+        translate="no"
+        onClick={(e) => handleNavClick(e, 'home')}
+      >
+        YURR<span>.</span>
+      </a>
 
-      {/* Menu ditaruh di tengah/agak kiri */}
       <ul className="nav-menu">
-        <li><a href="#home">Home</a></li>
-        <li><a href="#about">About Me</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#contact">Contact</a></li>
+        {navItems.map((item) => (
+          <li key={item.target}>
+            <a
+              href={`#${item.target}`}
+              className={active === item.target ? 'nav-active' : ''}
+              aria-current={active === item.target ? 'true' : undefined}
+              onClick={(e) => handleNavClick(e, item.target)}
+            >
+              {lang === 'EN' ? item.labelEn : item.labelId}
+            </a>
+          </li>
+        ))}
       </ul>
 
-      {/* Fitur Bahasa di ujung kanan */}
-      {/* KUNCI PENTING: Tambahkan notranslate agar tulisan ID | EN tidak rusak diterjemahkan Google */}
-      <div className="lang-switcher notranslate" onClick={toggleLanguage} translate="no">
+      <button
+        type="button"
+        className="lang-switcher notranslate"
+        onClick={toggleLanguage}
+        translate="no"
+        aria-label="Ganti bahasa"
+      >
         <span className={lang === 'ID' ? 'active-lang' : ''}>ID</span>
-        <span className="lang-divider">|</span>
+        <span className="lang-divider">/</span>
         <span className={lang === 'EN' ? 'active-lang' : ''}>EN</span>
-      </div>
+      </button>
     </nav>
-  );
-};
+  )
+}
 
-export default Navigasi;
+export default Navigasi

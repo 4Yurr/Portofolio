@@ -1,115 +1,151 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useState } from 'react'
+import { motion as Motion } from 'framer-motion'
+import { FaEnvelope, FaGithub, FaLinkedin } from 'react-icons/fa'
+import EarthCanvas from './EarthCanvas'
+
+const EMAIL = 'yuraddin@yurr.my.id'
 
 const Contact = () => {
-  const [formData, setFormData] = useState({ nama: '', email: '', pesan: '' });
-  const [status, setStatus] = useState('idle');
+  const [form, setForm] = useState({ name: '', email: '', message: '' })
+  const [status, setStatus] = useState('idle')
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  const updateField = (event) => {
+    const { name, value } = event.target
+    setForm((current) => ({ ...current, [name]: value }))
+  }
 
-  const kirimPesan = async (e) => {
-    e.preventDefault();
-    setStatus('loading');
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    if (status === 'sending') return
 
-    // Menyiapkan data untuk dikirim ke Email-mu
-    const dataKirim = {
-      // TODO: GANTI TEKS DI BAWAH INI DENGAN ACCESS KEY DARI EMAIL-MU!
-      access_key: "d3ba82e3-9ba4-4f7b-ba89-609444d3e3e7",
-      
-      // Data formulir
-      Name: formData.nama,
-      Email: formData.email,
-      Message: formData.pesan,
-      // Subject email yang akan masuk
-      subject: "Pesan Baru dari Website Portofolio Yuraddin!" 
-    };
+    setStatus('sending')
+    const subject = encodeURIComponent(`Portfolio inquiry from ${form.name || 'visitor'}`)
+    const body = encodeURIComponent(
+      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`,
+    )
 
-    try {
-      // Mesin Web3Forms bekerja mengirim email
-      const respons = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
-        },
-        body: JSON.stringify(dataKirim)
-      });
-
-      const hasil = await respons.json();
-
-      if (hasil.success) {
-        setStatus('success');
-        setFormData({ nama: '', email: '', pesan: '' }); // Kosongkan form
-
-        setTimeout(() => {
-          setStatus('idle');
-        }, 3000);
-      } else {
-        throw new Error("Gagal dari server Web3Forms");
-      }
-
-    } catch (error) {
-      console.error('Gagal mengirim pesan:', error);
-      alert('Maaf, pesan gagal terkirim. Pastikan internet Anda lancar.');
-      setStatus('idle');
-    }
-  };
+    window.setTimeout(() => {
+      setStatus('sent')
+      window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`
+    }, 800)
+  }
 
   return (
-    <section className="section-container" id="contact">
-      <motion.div 
-        className="contact-content"
-        initial={{ opacity: 0, y: 50 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true, amount: 0.3 }}
-      >
-        <h2>Mari Berkolaborasi</h2>
-        <p>Apakah Anda memiliki ide proyek yang ingin diwujudkan? Jangan ragu untuk menghubungi saya!</p>
-
-        <form className="contact-form" onSubmit={kirimPesan}>
-          <input 
-            type="text" 
-            name="nama"
-            placeholder="Nama Anda" 
-            required 
-            value={formData.nama}
-            onChange={handleChange}
-          />
-          <input 
-            type="email" 
-            name="email"
-            placeholder="Email Anda" 
-            required 
-            value={formData.email}
-            onChange={handleChange}
-          />
-          <textarea 
-            name="pesan"
-            placeholder="Pesan Anda" 
-            rows="5" 
-            required
-            value={formData.pesan}
-            onChange={handleChange}
-          ></textarea>
-          
-          <button 
-            type="submit" 
-            className="btn-primary" 
-            disabled={status === 'loading' || status === 'success'}
-            style={{ 
-              backgroundColor: status === 'success' ? '#48BB78' : '', 
-              cursor: status === 'loading' ? 'wait' : 'pointer'
-            }}
+    <section className="contact-section" id="contact">
+      <div className="contact-inner">
+        <div className="contact-grid">
+          <Motion.div
+            className="contact-form-card"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            viewport={{ once: false, amount: 0.15 }}
           >
-            {status === 'loading' ? 'Mengirim Pesan...' : status === 'success' ? 'Pesan Terkirim! ✅' : 'Kirim Pesan'}
-          </button>
-        </form>
-      </motion.div>
-    </section>
-  );
-};
+            <p className="contact-kicker">GET IN TOUCH</p>
+            <h2 className="contact-title">
+              <span className="text-gradient-accent">Contact.</span>
+            </h2>
 
-export default Contact;
+            <form className="contact-form" onSubmit={handleSubmit}>
+              <label className="contact-field">
+                <span>Your Name</span>
+                <input
+                  className="contact-input"
+                  type="text"
+                  name="name"
+                  value={form.name}
+                  onChange={updateField}
+                  placeholder="What's your name?"
+                  autoComplete="name"
+                  required
+                />
+              </label>
+
+              <label className="contact-field">
+                <span>Your Email</span>
+                <input
+                  className="contact-input"
+                  type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={updateField}
+                  placeholder="What's your email?"
+                  autoComplete="email"
+                  required
+                />
+              </label>
+
+              <label className="contact-field">
+                <span>Your Message</span>
+                <textarea
+                  className="contact-input contact-textarea"
+                  name="message"
+                  rows={5}
+                  value={form.message}
+                  onChange={updateField}
+                  placeholder="What do you want to say?"
+                  required
+                />
+              </label>
+
+              <div className="contact-form-actions">
+                <button className="contact-send" type="submit" disabled={status === 'sending'}>
+                  {status === 'sending' ? 'Sending...' : 'Send'}
+                </button>
+
+                <div className="contact-quick-links">
+                  <a
+                    className="contact-quick-link"
+                    href={`mailto:${EMAIL}`}
+                    aria-label={`Email ${EMAIL}`}
+                    title={EMAIL}
+                  >
+                    <FaEnvelope aria-hidden="true" />
+                  </a>
+                  <a
+                    className="contact-quick-link"
+                    href="https://github.com/4Yurr"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub 4Yurr"
+                    title="GitHub — 4Yurr"
+                  >
+                    <FaGithub aria-hidden="true" />
+                  </a>
+                  <a
+                    className="contact-quick-link"
+                    href="https://www.linkedin.com/in/yuraddin-b0302b2aa/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn Yuraddin"
+                    title="LinkedIn"
+                  >
+                    <FaLinkedin aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              {status === 'sent' && (
+                <p className="contact-form-status" role="status" aria-live="polite">
+                  Message ready — opening your email app.
+                </p>
+              )}
+            </form>
+          </Motion.div>
+
+          <Motion.div
+            className="contact-earth-stage"
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.65, ease: 'easeOut', delay: 0.1 }}
+            viewport={{ once: false, amount: 0.15 }}
+          >
+            <EarthCanvas />
+          </Motion.div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default Contact
