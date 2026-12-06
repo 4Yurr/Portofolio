@@ -15,7 +15,7 @@ const Projects = () => {
 
         <div className="projects-placeholder">
           <FaFolderOpen className="projects-placeholder-icon" aria-hidden="true" />
-          <p>Projects — Coming Soon / Under Curation</p>
+          <p>Projects: Coming Soon / Under Curation</p>
         </div>
       </Motion.div>
     </section>

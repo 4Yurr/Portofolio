@@ -111,7 +111,7 @@ const ImageUpload = ({ value, onChange }) => {
             <span className="adm-dropzone-label">
               Drag & Drop atau <u>klik untuk pilih</u>
             </span>
-            <span className="adm-dropzone-hint">JPG, PNG, WEBP — dikompres otomatis</span>
+            <span className="adm-dropzone-hint">JPG, PNG, WEBP, dikompres otomatis</span>
           </>
         )}
       </div>
@@ -213,7 +213,7 @@ const ItemForm = ({ tabKey, initial, onSave, onCancel }) => {
               value={form[field.key]}
               onChange={(e) => set(field.key, e.target.value)}
             >
-              <option value="">— Pilih —</option>
+              <option value="">Pilih</option>
               {field.options.map((o) => <option key={o} value={o}>{o}</option>)}
             </select>
           ) : field.type === 'textarea' ? (

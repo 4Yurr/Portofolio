@@ -45,7 +45,7 @@ const AdminLogin = ({ onLogin }) => {
           <FiLock size={22} />
         </div>
         <h1 className="adm-login-title">Admin Panel</h1>
-        <p className="adm-login-sub">YURR Portfolio — Area Terbatas</p>
+        <p className="adm-login-sub">YURR Portfolio: Area Terbatas</p>
 
         <form onSubmit={handleSubmit} className="adm-login-form">
           <div className="adm-field">

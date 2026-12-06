@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion as Motion } from 'framer-motion'
 import { FaEnvelope, FaGithub, FaLinkedin } from 'react-icons/fa'
-import EarthCanvas from './EarthCanvas'
+import ParticleSphere from './ParticleSphere'
 
 const EMAIL = 'yuraddin@yurr.my.id'
 
@@ -108,7 +108,7 @@ const Contact = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="GitHub 4Yurr"
-                    title="GitHub — 4Yurr"
+                    title="GitHub: 4Yurr"
                   >
                     <FaGithub aria-hidden="true" />
                   </a>
@@ -127,20 +127,20 @@ const Contact = () => {
 
               {status === 'sent' && (
                 <p className="contact-form-status" role="status" aria-live="polite">
-                  Message ready — opening your email app.
+                  Message ready. Opening your email app.
                 </p>
               )}
             </form>
           </Motion.div>
 
           <Motion.div
-            className="contact-earth-stage"
+            className="contact-sphere-stage"
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.65, ease: 'easeOut', delay: 0.1 }}
             viewport={{ once: false, amount: 0.15 }}
           >
-            <EarthCanvas />
+            <ParticleSphere />
           </Motion.div>
         </div>
       </div>

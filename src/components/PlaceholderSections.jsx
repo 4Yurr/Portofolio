@@ -16,14 +16,14 @@ const PlaceholderSection = ({ id, kicker, heading }) => (
 )
 
 export const Works = () => (
-  <PlaceholderSection id="works" kicker="Works" heading="Selected Works — Curating projects" />
+  <PlaceholderSection id="works" kicker="Works" heading="Selected Works: Curating projects" />
 )
 
 export const Experience = () => (
   <PlaceholderSection
     id="experience"
     kicker="Experience"
-    heading="Experience & Leadership — Updating records"
+    heading="Experience & Leadership: Updating records"
   />
 )
 
@@ -31,6 +31,6 @@ export const Achievements = () => (
   <PlaceholderSection
     id="achievements"
     kicker="Achievements"
-    heading="Honors & Achievements — Updating records"
+    heading="Honors & Achievements: Updating records"
   />
 )

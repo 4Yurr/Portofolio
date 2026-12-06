@@ -1,59 +1,50 @@
 import { useEffect, useState } from 'react'
 import { motion as Motion } from 'framer-motion'
-import { useProgress } from '@react-three/drei'
-import { preloadPortfolioAssets } from '../data/portfolioAssets'
 
-const MIN_DISPLAY_MS = 1400
-const EXIT_DELAY_MS = 300
-const MAX_ASSET_WAIT_MS = 20000
+const BOOT_DURATION_MS = 1200
+const EXIT_DELAY_MS = 320
 
 const Preloader = ({ onComplete }) => {
-  const { active, errors, item, progress } = useProgress()
-  const [minimumElapsed, setMinimumElapsed] = useState(false)
-  const [timedOut, setTimedOut] = useState(false)
-  const percentage = Math.min(100, Math.max(0, Math.round(progress)))
-  const assetName = item?.split('/').pop()?.toUpperCase()
-  const assetError = errors.length > 0 && !active
-  const status = timedOut
-    ? 'ASSET LOAD TIMEOUT // CONTINUING...'
-    : assetError
-      ? 'ASSET LOAD WARNING // CONTINUING...'
-      : active
-        ? assetName
-          ? `LOADING 3D ASSETS [${assetName}]...`
-          : 'INITIALIZING ENVIRONMENT...'
-        : progress === 0
-          ? 'INITIALIZING ENVIRONMENT...'
-          : progress >= 100
-            ? minimumElapsed ? 'READY.' : 'CALIBRATING INTERFACE...'
-            : 'CALIBRATING INTERFACE...'
+  const [progress, setProgress] = useState(0)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     document.body.classList.add('preloader-active')
-    preloadPortfolioAssets()
-    const minimumTimer = window.setTimeout(() => setMinimumElapsed(true), MIN_DISPLAY_MS)
-    const timeoutTimer = window.setTimeout(() => setTimedOut(true), MAX_ASSET_WAIT_MS)
+
+    const startedAt = performance.now()
+    let frame = 0
+
+    const tick = (now) => {
+      const ratio = Math.min(1, (now - startedAt) / BOOT_DURATION_MS)
+      setProgress(Math.round(ratio * 100))
+
+      if (ratio < 1) {
+        frame = requestAnimationFrame(tick)
+      } else {
+        setReady(true)
+      }
+    }
+
+    frame = requestAnimationFrame(tick)
+
     return () => {
-      window.clearTimeout(minimumTimer)
-      window.clearTimeout(timeoutTimer)
+      cancelAnimationFrame(frame)
       document.body.classList.remove('preloader-active')
     }
   }, [])
 
   useEffect(() => {
-    const assetsSettled = !active && (progress >= 100 || errors.length > 0)
-    if (!minimumElapsed || timedOut || !assetsSettled) return undefined
-
-    const exitDelay = assetError ? 1000 : EXIT_DELAY_MS
-    const timer = window.setTimeout(onComplete, exitDelay)
+    if (!ready) return undefined
+    const timer = window.setTimeout(onComplete, EXIT_DELAY_MS)
     return () => window.clearTimeout(timer)
-  }, [active, assetError, errors.length, minimumElapsed, onComplete, progress, timedOut])
+  }, [onComplete, ready])
 
-  useEffect(() => {
-    if (!minimumElapsed || !timedOut) return undefined
-    const timer = window.setTimeout(onComplete, 1000)
-    return () => window.clearTimeout(timer)
-  }, [minimumElapsed, onComplete, timedOut])
+  const status =
+    progress >= 100
+      ? 'READY.'
+      : progress > 62
+        ? 'CALIBRATING INTERFACE...'
+        : 'INITIALIZING ENVIRONMENT...'
 
   return (
     <Motion.div
@@ -76,21 +67,21 @@ const Preloader = ({ onComplete }) => {
             <span />
           </div>
           <p className="preloader-percentage">
-            {String(percentage).padStart(2, '0')}
+            {String(progress).padStart(2, '0')}
             <span>%</span>
           </p>
           <p className="preloader-status">{status}</p>
           <div
             className="preloader-progress"
             role="progressbar"
-            aria-label="Portfolio asset loading progress"
+            aria-label="Portfolio loading progress"
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={percentage}
+            aria-valuenow={progress}
           >
             <Motion.div
               className="preloader-progress-fill"
-              animate={{ scaleX: percentage / 100 }}
+              animate={{ scaleX: progress / 100 }}
               transition={{ duration: 0.24, ease: 'easeOut' }}
             />
           </div>
@@ -98,7 +89,7 @@ const Preloader = ({ onComplete }) => {
 
         <div className="preloader-bottomline">
           <span>PORTFOLIO SYSTEM</span>
-          <span>{timedOut || assetError ? 'DEGRADED' : !active && progress >= 100 ? 'READY' : 'INITIALIZING'}</span>
+          <span>{ready ? 'READY' : 'INITIALIZING'}</span>
         </div>
       </div>
     </Motion.div>

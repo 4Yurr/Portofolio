@@ -13,6 +13,18 @@ const navItems = [
 const Navigasi = () => {
   const [active, setActive] = useState('home')
   const [lang, setLang] = useState('ID')
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    if (!menuOpen) return undefined
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [menuOpen])
 
   useEffect(() => {
     const hash = window.location.hash.replace('#', '')
@@ -52,11 +64,12 @@ const Navigasi = () => {
   const handleNavClick = (event, target) => {
     event.preventDefault()
     setActive(target)
+    setMenuOpen(false)
     navigateToSection(target)
   }
 
   return (
-    <nav className="navbar">
+    <nav className="navbar" aria-label="Navigasi utama">
       <a
         href="#home"
         className="nav-logo"
@@ -66,7 +79,10 @@ const Navigasi = () => {
         YURR<span>.</span>
       </a>
 
-      <ul className="nav-menu">
+      <ul
+        id="primary-navigation"
+        className={`nav-menu${menuOpen ? ' is-open' : ''}`}
+      >
         {navItems.map((item) => (
           <li key={item.target}>
             <a
@@ -91,6 +107,22 @@ const Navigasi = () => {
         <span className={lang === 'ID' ? 'active-lang' : ''}>ID</span>
         <span className="lang-divider">/</span>
         <span className={lang === 'EN' ? 'active-lang' : ''}>EN</span>
+      </button>
+
+      <button
+        type="button"
+        className={`nav-toggle${menuOpen ? ' is-open' : ''}`}
+        onClick={() => setMenuOpen((open) => !open)}
+        aria-expanded={menuOpen}
+        aria-controls="primary-navigation"
+        aria-label={
+          menuOpen
+            ? lang === 'EN' ? 'Close menu' : 'Tutup menu'
+            : lang === 'EN' ? 'Open menu' : 'Buka menu'
+        }
+      >
+        <span className="nav-toggle-bar" aria-hidden="true" />
+        <span className="nav-toggle-bar" aria-hidden="true" />
       </button>
     </nav>
   )

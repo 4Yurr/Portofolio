@@ -81,7 +81,7 @@ function drawCardFace(ctx, photo) {
 
   ctx.fillStyle = '#cbd5e1'
   ctx.font = '700 16px "Segoe UI", Arial, sans-serif'
-  ctx.fillText('COMPUTER ENGINEERING — USK', 42, 120)
+  ctx.fillText('COMPUTER ENGINEERING, USK', 42, 120)
 
   const centerX = 256
   const centerY = 312

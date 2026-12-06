@@ -6,7 +6,7 @@ const experiences = [
     type: 'Magang',
     role: 'Intern MBKM',
     organization: 'BPJS Ketenagakerjaan Cabang Banda Aceh',
-    detail: 'Portal Magang — React, TypeScript, Supabase, Google Drive API.',
+    detail: 'Portal Magang: React, TypeScript, Supabase, Google Drive API.',
   },
   {
     number: '02',
@@ -19,7 +19,7 @@ const experiences = [
     number: '03',
     type: 'Komunitas',
     role: 'Pengurus',
-    organization: 'Esports Indonesia (ESI) Provinsi Aceh (2024–2028)',
+    organization: 'Esports Indonesia (ESI) Provinsi Aceh (2024-2028)',
     detail: 'Turnamen regional dan nasional · Catoe Rimung Digital.',
   },
   {

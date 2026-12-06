@@ -196,6 +196,13 @@ const KEY_SPACING = 1.02
 const REST_Y = 0.16
 const PRESSED_Y = 0.02
 const PRESS_MS = 170
+const FALL_HEIGHT = 4.2
+const FALL_SECONDS = 0.42
+const BOUNCE_SECONDS = 0.34
+const FALL_STAGGER_MS = 45
+const REDUCED_MOTION =
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const KEYCAP_BOTTOM = 0.88
 const KEYCAP_TOP = 0.68
 const KEYCAP_HEIGHT = 0.43
@@ -339,24 +346,56 @@ function Keycap({
   }, [pressToken])
 
   useEffect(() => {
-    revealAtRef.current = revealStartedAt ? revealStartedAt + index * 30 : 0
+    revealAtRef.current = revealStartedAt
+      ? revealStartedAt + index * FALL_STAGGER_MS
+      : 0
   }, [index, revealStartedAt])
 
   useFrame((_, delta) => {
     if (!groupRef.current) return
 
-    const revealProgress = revealAtRef.current
-      ? THREE.MathUtils.clamp((Date.now() - revealAtRef.current) / 420, 0, 1)
-      : 0
-    const pressing = Date.now() < pressUntilRef.current
-    const restingY = REST_Y + (1 - revealProgress) * 0.45
-    groupRef.current.scale.setScalar(revealProgress)
-    groupRef.current.position.y = THREE.MathUtils.damp(
-      groupRef.current.position.y,
-      pressing ? PRESSED_Y : selected ? restingY - 0.03 : restingY,
-      pressing ? 26 : 13,
-      delta,
-    )
+    const now = Date.now()
+    const pressing = now < pressUntilRef.current
+    const baseY = pressing ? PRESSED_Y : selected ? REST_Y - 0.03 : REST_Y
+
+    if (REDUCED_MOTION) {
+      groupRef.current.visible = true
+      groupRef.current.scale.setScalar(1)
+      groupRef.current.position.y = baseY
+      groupRef.current.rotation.set(0, 0, 0)
+    } else if (!revealAtRef.current || now < revealAtRef.current) {
+      groupRef.current.visible = false
+      groupRef.current.position.y = REST_Y + FALL_HEIGHT
+    } else {
+      groupRef.current.visible = true
+
+      const elapsed = (now - revealAtRef.current) / 1000
+      const fall = THREE.MathUtils.clamp(elapsed / FALL_SECONDS, 0, 1)
+      const fallOffset = FALL_HEIGHT * (1 - fall * fall)
+      const bounceElapsed = elapsed - FALL_SECONDS
+      const bounceProgress = THREE.MathUtils.clamp(bounceElapsed / BOUNCE_SECONDS, 0, 1)
+      const bounce =
+        bounceElapsed > 0
+          ? Math.abs(Math.sin(bounceProgress * Math.PI * 2)) * 0.09 * (1 - bounceProgress)
+          : 0
+      const landed = fall >= 1 && bounceProgress >= 1
+      const tilt = Math.sin((index + 1) * 12.9898) * 0.14
+
+      groupRef.current.scale.setScalar(1)
+      groupRef.current.rotation.x = landed ? 0 : (1 - fall) * tilt
+      groupRef.current.rotation.z = landed ? 0 : (1 - fall) * tilt * 0.6
+
+      if (landed) {
+        groupRef.current.position.y = THREE.MathUtils.damp(
+          groupRef.current.position.y,
+          baseY,
+          13,
+          delta,
+        )
+      } else {
+        groupRef.current.position.y = REST_Y + fallOffset + bounce
+      }
+    }
 
     if (materialRef.current) {
       const glow = pressing ? 0.85 : hovered ? 0.32 : selected ? 0.22 : 0.06
@@ -372,7 +411,8 @@ function Keycap({
   return (
     <group
       ref={groupRef}
-      position={[x, REST_Y, z]}
+      position={[x, REST_Y + FALL_HEIGHT, z]}
+      visible={false}
       onPointerOver={(event) => {
         event.stopPropagation()
         document.body.style.cursor = 'pointer'

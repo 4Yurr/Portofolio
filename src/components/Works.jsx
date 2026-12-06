@@ -5,6 +5,7 @@ import {
 } from 'react-icons/fi'
 import { useWorks } from '../data/portfolioStore'
 import { useLang } from '../data/portfolioLang.jsx'
+import { useDialogFocus } from '../hooks/useDialogFocus'
 
 // ─── Framer variants ──────────────────────────────────────────────────────────
 const fadeUp = {
@@ -41,8 +42,8 @@ const EmptyState = ({ lang }) => (
     </p>
     <p className="works-empty-sub">
       {lang === 'EN'
-        ? 'Check back later or seed data via portfolioStore.seedWorks()'
-        : 'Kembali lagi nanti atau isi data via portfolioStore.seedWorks()'}
+        ? 'Check back soon for the first case study.'
+        : 'Kembali lagi nanti untuk studi kasus pertama.'}
     </p>
   </Motion.div>
 )
@@ -70,7 +71,7 @@ const ProjectCard = ({ work, index, onClick }) => {
       role="button"
       aria-label={`View details for ${title}`}
     >
-      <span className="work-year-mobile">{year || '—'}</span>
+      <span className="work-year-mobile">{year || 'TBA'}</span>
       {/* Thumbnail */}
       <div className="work-thumb-wrap">
         {imageUrl ? (
@@ -129,6 +130,7 @@ const ProjectCard = ({ work, index, onClick }) => {
 
 // ─── Modal ────────────────────────────────────────────────────────────────────
 const WorkModal = ({ work, onClose, lang }) => {
+  const dialogRef = useDialogFocus(onClose)
   if (!work) return null
   const { title, year, description, imageUrl, techStack = [], liveUrl, repoUrl } = work
 
@@ -145,6 +147,7 @@ const WorkModal = ({ work, onClose, lang }) => {
       aria-label={title}
     >
         <Motion.div
+          ref={dialogRef}
           className="works-modal-panel"
           variants={modalPanel}
           initial="hidden"
@@ -343,7 +346,7 @@ const Works = () => {
                       viewport={{ once: false, amount: 0.15 }}
                       transition={{ duration: 0.35, ease: 'easeOut', delay: Math.min(index, 6) * 0.05 }}
                     >
-                      <span className="works-year-label">{work.year || '—'}</span>
+                      <span className="works-year-label">{work.year || 'TBA'}</span>
                       <span className="works-node-dot" />
                     </Motion.div>
                   </div>

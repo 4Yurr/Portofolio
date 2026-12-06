@@ -3,6 +3,7 @@ import { motion as Motion, AnimatePresence } from 'framer-motion'
 import { FiAward, FiExternalLink, FiX, FiZoomIn } from 'react-icons/fi'
 import { useAchievements } from '../data/portfolioStore'
 import { useLang } from '../data/portfolioLang.jsx'
+import { useDialogFocus } from '../hooks/useDialogFocus'
 
 // ─── Level badge colour map ───────────────────────────────────────────────────
 const LEVEL_COLORS = {
@@ -117,36 +118,41 @@ const AchCard = ({ ach, onLightbox }) => {
 }
 
 // ─── Lightbox ─────────────────────────────────────────────────────────────────
-const Lightbox = ({ ach, onClose }) => (
-  <Motion.div
-    className="ach-lightbox-overlay"
-    variants={overlayV}
-    initial="hidden"
-    animate="show"
-    exit="exit"
-    onClick={onClose}
-    role="dialog"
-    aria-modal="true"
-    aria-label={ach.title}
-  >
-    <button className="works-modal-close ach-lightbox-close" onClick={onClose} aria-label="Close">
-      <FiX size={18} />
-    </button>
+const Lightbox = ({ ach, onClose }) => {
+  const dialogRef = useDialogFocus(onClose)
+
+  return (
     <Motion.div
-      className="ach-lightbox-img-wrap"
-      variants={lightboxImg}
+      ref={dialogRef}
+      className="ach-lightbox-overlay"
+      variants={overlayV}
       initial="hidden"
       animate="show"
       exit="exit"
-      onClick={(e) => e.stopPropagation()}
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={ach.title}
     >
-      <img src={ach.imageUrl} alt={ach.title} className="ach-lightbox-img" />
-      <p className="ach-lightbox-caption">
-        {ach.title}{ach.issuer ? ` — ${ach.issuer}` : ''}
-      </p>
+      <button className="works-modal-close ach-lightbox-close" onClick={onClose} aria-label="Close">
+        <FiX size={18} />
+      </button>
+      <Motion.div
+        className="ach-lightbox-img-wrap"
+        variants={lightboxImg}
+        initial="hidden"
+        animate="show"
+        exit="exit"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <img src={ach.imageUrl} alt={ach.title} className="ach-lightbox-img" />
+        <p className="ach-lightbox-caption">
+          {ach.title}{ach.issuer ? `, ${ach.issuer}` : ''}
+        </p>
+      </Motion.div>
     </Motion.div>
-  </Motion.div>
-)
+  )
+}
 
 // ─── Main component ───────────────────────────────────────────────────────────
 const Achievements = () => {

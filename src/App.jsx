@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { AnimatePresence, motion as Motion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion as Motion } from 'framer-motion'
 import Navigasi from './components/Navigasi'
 import IntroScreen from './components/IntroScreen'
 import Preloader from './components/Preloader'
@@ -52,7 +52,7 @@ function PortfolioApp() {
               onComplete={() => setIsLoaded(true)}
             />
           ) : (
-            <Motion.div
+            <Motion.main
               key="portfolio"
               className="site-main"
               initial={{ scale: 0.96, opacity: 0 }}
@@ -60,14 +60,11 @@ function PortfolioApp() {
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
               <div className="ambient-backdrop" aria-hidden="true">
-                <div className="ambient-grid" />
+                <div className="ambient-wash ambient-wash-cyan" />
+                <div className="ambient-wash ambient-wash-indigo" />
+                <div className="starfield" />
+                <div className="chart-arc" />
                 <div className="ambient-noise" />
-                <div className="aurora-orb aurora-orb-1" />
-                <div className="aurora-orb aurora-orb-2" />
-                <div className="aurora-orb aurora-orb-3" />
-                <div className="aurora-orb aurora-orb-4" />
-                <div className="aurora-orb aurora-orb-5" />
-                <div className="aurora-orb aurora-orb-6" />
               </div>
               <Navigasi />
               <IntroScreen />
@@ -80,7 +77,7 @@ function PortfolioApp() {
               <Achievements />
               <Contact />
               <Footer />
-            </Motion.div>
+            </Motion.main>
           )}
         </AnimatePresence>
         {isLoaded && <ScrollProgress />}
@@ -102,29 +99,31 @@ function App() {
   }, []);
 
   return (
-    <AnimatePresence mode="wait">
-      {isAdminRoute ? (
-        <Motion.div
-          key="admin-route"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <AdminShell />
-        </Motion.div>
-      ) : (
-        <Motion.div
-          key="portfolio-route"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          <PortfolioApp />
-        </Motion.div>
-      )}
-    </AnimatePresence>
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence mode="wait">
+        {isAdminRoute ? (
+          <Motion.div
+            key="admin-route"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <AdminShell />
+          </Motion.div>
+        ) : (
+          <Motion.div
+            key="portfolio-route"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <PortfolioApp />
+          </Motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
   )
 }
 

@@ -28,7 +28,7 @@ const ExperienceCard = ({ experience, index }) => {
     description,
     highlights = [],
   } = experience
-  const dateLabel = year || period || '—'
+  const dateLabel = year || period || 'TBA'
 
   return (
     <Motion.article

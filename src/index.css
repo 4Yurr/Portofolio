@@ -16,10 +16,20 @@
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  * {
-    cursor: none !important;
-  }
+/* Native cursor stays visible; the particle trail is decoration only. */
+a[href],
+button,
+summary,
+select,
+label[for],
+input[type='checkbox'],
+input[type='radio'],
+[role='button'] {
+  cursor: pointer;
+}
+
+:where(button, input, select, textarea, [aria-disabled='true']):disabled {
+  cursor: not-allowed;
 }
 
 html {
@@ -754,11 +764,7 @@ body.preloader-active {
 }
 
 .intro-glow-teal {
-  background: radial-gradient(circle at 68% 46%, rgba(56, 189, 248, 0.16) 0%, rgba(99, 102, 241, 0.08) 28%, transparent 58%);
-}
-
-.intro-glow-gold {
-  background: radial-gradient(circle at 78% 62%, rgba(245, 158, 11, 0.1) 0%, rgba(251, 113, 133, 0.06) 24%, transparent 52%);
+  background: radial-gradient(circle at 68% 46%, rgba(56, 189, 248, 0.14) 0%, rgba(99, 102, 241, 0.07) 28%, transparent 58%);
 }
 
 .intro-vignette {
@@ -1005,94 +1011,101 @@ body {
   overflow: hidden;
 }
 
-.ambient-grid {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
+/* Star chart atmosphere: two low washes, sparse stars, one ticked arc. */
+.ambient-wash {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
   pointer-events: none;
+}
+
+.ambient-wash-cyan {
+  top: -10%;
+  left: -8%;
+  width: 640px;
+  height: 640px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.55) 0%, transparent 70%);
+  opacity: 0.16;
+}
+
+.ambient-wash-indigo {
+  top: 34%;
+  right: -14%;
+  width: 760px;
+  height: 760px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.5) 0%, transparent 70%);
+  opacity: 0.14;
+}
+
+.starfield {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 64px 64px;
-  -webkit-mask-image: radial-gradient(ellipse 90% 85% at 50% 50%, #000 40%, transparent 100%);
-  mask-image: radial-gradient(ellipse 90% 85% at 50% 50%, #000 40%, transparent 100%);
+    radial-gradient(1px 1px at 18px 26px, rgba(248, 250, 252, 0.9) 50%, transparent 51%),
+    radial-gradient(1px 1px at 74px 112px, rgba(203, 213, 225, 0.65) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 152px 58px, rgba(56, 189, 248, 0.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 208px 174px, rgba(248, 250, 252, 0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 268px 92px, rgba(148, 163, 184, 0.5) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 320px 214px, rgba(129, 140, 248, 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 40px 196px, rgba(248, 250, 252, 0.45) 50%, transparent 51%),
+    radial-gradient(1px 1px at 246px 300px, rgba(203, 213, 225, 0.5) 50%, transparent 51%);
+  background-size: 360px 360px;
+  background-repeat: repeat;
+}
+
+.chart-arc {
+  position: absolute;
+  top: 10%;
+  right: -16%;
+  width: min(760px, 82vw);
+  aspect-ratio: 1;
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  border-radius: 50%;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(148, 163, 184, 0.2) 0deg 0.4deg,
+    transparent 0.4deg 6deg
+  );
+  -webkit-mask-image: radial-gradient(
+    closest-side,
+    transparent calc(100% - 11px),
+    #000 calc(100% - 10px) calc(100% - 2px),
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    closest-side,
+    transparent calc(100% - 11px),
+    #000 calc(100% - 10px) calc(100% - 2px),
+    transparent 100%
+  );
+}
+
+.chart-arc::before {
+  position: absolute;
+  inset: -1px;
+  border: 1px solid transparent;
+  border-top-color: rgba(56, 189, 248, 0.22);
+  border-right-color: rgba(56, 189, 248, 0.08);
+  border-radius: 50%;
+  content: '';
 }
 
 .ambient-noise {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.02;
+  opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
 }
 
-.aurora-orb {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(120px);
-  pointer-events: none;
-  will-change: transform;
-}
-
-.aurora-orb-1 {
-  top: 6%;
-  left: -8%;
-  width: 560px;
-  height: 560px;
-  background: radial-gradient(circle, #38BDF8 0%, transparent 70%);
-  opacity: 0.14;
-}
-
-.aurora-orb-2 {
-  top: 18%;
-  right: -10%;
-  width: 620px;
-  height: 620px;
-  background: radial-gradient(circle, #6366F1 0%, transparent 70%);
-  opacity: 0.15;
-}
-
-.aurora-orb-3 {
-  top: 38%;
-  left: 12%;
-  width: 540px;
-  height: 540px;
-  background: radial-gradient(circle, #38BDF8 0%, transparent 70%);
-  opacity: 0.13;
-}
-
-.aurora-orb-4 {
-  top: 56%;
-  right: 6%;
-  width: 520px;
-  height: 520px;
-  background: radial-gradient(circle, #FB7185 0%, #F59E0B 45%, transparent 72%);
-  opacity: 0.12;
-}
-
-.aurora-orb-5 {
-  top: 74%;
-  left: -6%;
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, #6366F1 0%, transparent 70%);
-  opacity: 0.16;
-}
-
-.aurora-orb-6 {
-  bottom: 4%;
-  right: -8%;
-  width: 580px;
-  height: 580px;
-  background: radial-gradient(circle, #38BDF8 0%, transparent 70%);
-  opacity: 0.15;
-}
-
 /* Harmonized Gradient Keyword Highlight */
 .text-gradient-accent {
-  background: linear-gradient(95deg, #38BDF8 0%, #818CF8 52%, #F472B6 100%);
+  background: linear-gradient(95deg, #38BDF8 0%, #818CF8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1146,7 +1159,7 @@ body {
   position: absolute;
   inset: 0 0 auto;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #38BDF8, #818CF8, #F472B6, transparent);
+  background: linear-gradient(90deg, transparent, #38BDF8, #818CF8, transparent);
   box-shadow: 0 0 18px rgba(56, 189, 248, 0.65);
 }
 
@@ -2095,7 +2108,7 @@ body {
   font-style: normal;
   font-weight: inherit;
   letter-spacing: inherit;
-  background: linear-gradient(95deg, #38BDF8 0%, #818CF8 52%, #F472B6 100%);
+  background: linear-gradient(95deg, #38BDF8 0%, #818CF8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -2445,14 +2458,17 @@ body {
   font-size: 0.85rem;
 }
 
-.contact-earth-stage {
+.contact-sphere-stage {
   position: relative;
   height: 420px;
+  overflow: hidden;
   background: transparent;
 }
 
-.contact-earth-stage canvas {
+.contact-sphere-stage canvas {
   display: block;
+  width: 100%;
+  height: 100%;
   outline: none;
 }
 
@@ -2461,7 +2477,7 @@ body {
     padding: 2.5rem;
   }
 
-  .contact-earth-stage {
+  .contact-sphere-stage {
     height: 560px;
   }
 }
@@ -2475,7 +2491,7 @@ body {
     grid-column: span 5;
   }
 
-  .contact-earth-stage {
+  .contact-sphere-stage {
     grid-column: span 7;
   }
 }
@@ -4534,9 +4550,774 @@ body {
   }
 }
 
-/* Tech Stack section transparent to let global aurora & grid flow seamlessly */
+/* Tech Stack stays transparent so the star chart atmosphere shows through. */
 #tech-stack {
   position: relative;
   z-index: 1;
   background: transparent;
+}
+
+/* ============================================================
+   Arah desain: star chart (sumber: design.md)
+   Lapisan ini menahan dosis glass, glow, bayangan, radius,
+   dan menyatukan tipografi tanpa mengubah struktur komponen.
+   ============================================================ */
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src:
+    url('https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-400-normal.woff2')
+      format('woff2'),
+    url('https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-400-normal.woff')
+      format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src:
+    url('https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-500-normal.woff2')
+      format('woff2'),
+    url('https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-500-normal.woff')
+      format('woff');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src:
+    url('https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-600-normal.woff2')
+      format('woff2'),
+    url('https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-600-normal.woff')
+      format('woff');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src:
+    url('https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-700-normal.woff2')
+      format('woff2'),
+    url('https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-700-normal.woff')
+      format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* One body face. Class-level serif and mono rules still win. */
+* {
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Glass is reserved for the project modal and the lightbox panel. */
+.navbar,
+.about-content,
+.contact-content,
+.about-intro-card,
+.tech-stack-card,
+.experience-card,
+.hero-card,
+.hero-collab-badge,
+.hero-contact-button,
+.contact-form-card,
+.work-card,
+.works-timeline-card,
+.work-category-badge,
+.work-quick-btn,
+.works-modal-overlay,
+.exp-card,
+.ach-card,
+.ach-level-badge,
+.ach-lightbox-overlay,
+.page-transition-veil,
+.adm-main-header {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Shadow marks elevation, not every card. */
+.about-intro-card,
+.tech-stack-card,
+.experience-card,
+.contact-content,
+.contact-form-card,
+.work-card,
+.works-timeline-card,
+.exp-card,
+.ach-card {
+  box-shadow: none;
+}
+
+/* Glow is only a focus or active signal. */
+.intro-status::before,
+.scroll-progress,
+.page-transition-line,
+.btn-primary,
+.hero-collab-badge::before,
+.hero-button.btn-primary,
+.contact-form-card:hover,
+.works-node-dot,
+.work-card:hover,
+.works-timeline-card:hover,
+.exp-timeline-dot,
+.exp-card:hover,
+.ach-card:hover {
+  box-shadow: none;
+}
+
+/* Radius variation replaces the all-pill default. */
+.navbar {
+  border-radius: 16px;
+  background: rgba(7, 11, 20, 0.9);
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.32);
+}
+
+.nav-menu a {
+  border-radius: 8px;
+}
+
+.lang-switcher {
+  border-radius: 10px;
+}
+
+.btn-primary,
+.btn-outline {
+  border-radius: 10px;
+}
+
+.tech-chip {
+  border-radius: 6px;
+}
+
+.hero-contact-button {
+  border-radius: 10px;
+}
+
+.work-category-badge,
+.work-pill,
+.ach-level-badge {
+  border-radius: 6px;
+}
+
+.work-quick-btn {
+  border-radius: 8px;
+}
+
+/* Visible keyboard focus on every control. */
+:where(a, button, input, textarea, select, summary, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.contact-form input:focus-visible,
+.contact-form textarea:focus-visible,
+.contact-input:focus-visible,
+.adm-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .chart-arc {
+    top: 4%;
+    right: -32%;
+    width: 88vw;
+    opacity: 0.7;
+  }
+
+  .ambient-wash-cyan {
+    width: 460px;
+    height: 460px;
+    left: -22%;
+  }
+
+  .ambient-wash-indigo {
+    width: 520px;
+    height: 520px;
+    right: -26%;
+  }
+
+  .starfield {
+    opacity: 0.36;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .starfield,
+  .chart-arc,
+  .ambient-wash,
+  .intro-glow {
+    animation: none !important;
+  }
+}
+
+/* Mobile navigation: one 44px button, menu closed by default. */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: rgba(9, 12, 17, 0.72);
+  color: #f8fafc;
+}
+
+.nav-toggle-bar {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-toggle.is-open .nav-toggle-bar:first-child {
+  transform: translateY(3.5px) rotate(45deg);
+}
+
+.nav-toggle.is-open .nav-toggle-bar:last-child {
+  transform: translateY(-3.5px) rotate(-45deg);
+}
+
+@media (max-width: 900px) {
+  .navbar {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .lang-switcher {
+    min-height: 44px;
+    min-width: 54px;
+  }
+
+  .nav-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    margin-left: 0;
+    padding: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    background: rgba(7, 11, 20, 0.97);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(2, 6, 23, 0.5);
+  }
+
+  .nav-menu.is-open {
+    display: flex;
+  }
+
+  .nav-menu a {
+    min-height: 44px;
+    justify-content: flex-start;
+    padding: 10px 14px;
+    font-size: 0.95rem;
+  }
+
+  .nav-logo {
+    padding-left: 4px;
+  }
+}
+
+/* ============================================================
+   Penyelarasan Home dan About
+   Satu palet dingin, satu ritme masuk, satu kilau tipis pada
+   judul display. Kilau berhenti saat reduced motion aktif.
+   ============================================================ */
+
+.intro-status {
+  margin-bottom: 20px;
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  color: #7dd3fc;
+}
+
+.intro-status::before {
+  content: none;
+}
+
+.intro-title {
+  background-image:
+    linear-gradient(
+      105deg,
+      transparent 41%,
+      rgba(248, 250, 252, 0.7) 49%,
+      rgba(125, 211, 252, 0.55) 53%,
+      transparent 62%
+    ),
+    linear-gradient(100deg, #e2e8f0 0%, #7dd3fc 36%, #38bdf8 68%, #818cf8 100%);
+  background-size: 260% 100%, 100% 100%;
+  background-position: -140% 0, 0 0;
+  background-repeat: no-repeat;
+  animation: display-sheen 9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.intro-serif-big {
+  background-image:
+    linear-gradient(
+      105deg,
+      transparent 41%,
+      rgba(248, 250, 252, 0.55) 49%,
+      rgba(125, 211, 252, 0.45) 53%,
+      transparent 62%
+    ),
+    linear-gradient(100deg, #cbd5e1 0%, #7dd3fc 48%, #818cf8 100%);
+  background-size: 260% 100%, 100% 100%;
+  background-position: -140% 0, 0 0;
+  background-repeat: no-repeat;
+  animation: display-sheen 9s cubic-bezier(0.4, 0, 0.2, 1) 1.2s infinite;
+}
+
+.hero-title .hero-name-gradient {
+  background-image:
+    linear-gradient(
+      105deg,
+      transparent 41%,
+      rgba(248, 250, 252, 0.72) 49%,
+      rgba(125, 211, 252, 0.5) 53%,
+      transparent 62%
+    ),
+    linear-gradient(95deg, #bae6fd 0%, #38bdf8 46%, #818cf8 100%);
+  background-size: 260% 100%, 100% 100%;
+  background-position: -140% 0, 0 0;
+  background-repeat: no-repeat;
+  animation: display-sheen 9s cubic-bezier(0.4, 0, 0.2, 1) 0.6s infinite;
+}
+
+@keyframes display-sheen {
+  0% {
+    background-position: -140% 0, 0 0;
+  }
+  55%,
+  100% {
+    background-position: 240% 0, 0 0;
+  }
+}
+
+/* ============================================================
+   Orbital node (Home)
+   Inti kosmik, tiga cincin, dan HUD telemetri. Semua gerak
+   berhenti saat reduced motion aktif.
+   ============================================================ */
+
+.orbital-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  perspective: 1100px;
+  touch-action: pan-y;
+}
+
+.orbital-stage {
+  position: relative;
+  flex: 0 1 auto;
+  width: min(100%, 250px);
+  aspect-ratio: 1;
+  max-width: 100%;
+}
+
+.orbital-system {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.orbital-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.orbital-ring ellipse {
+  fill: none;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.orbital-ring-a ellipse {
+  stroke: rgba(56, 189, 248, 0.42);
+  stroke-dasharray: 2 9;
+  animation: orbital-dash 26s linear infinite;
+}
+
+.orbital-ring-b ellipse {
+  stroke: rgba(129, 140, 248, 0.4);
+  stroke-dasharray: 1 7;
+  animation: orbital-dash 18s linear infinite reverse;
+}
+
+.orbital-ring-c ellipse {
+  stroke: rgba(125, 211, 252, 0.34);
+  stroke-dasharray: 6 12;
+  animation: orbital-dash 13s linear infinite;
+}
+
+.orbital-text-ring {
+  transform-box: view-box;
+  transform-origin: 200px 200px;
+  animation: orbital-spin 52s linear infinite;
+}
+
+.orbital-ring-text {
+  fill: rgba(186, 230, 253, 0.46);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.6px;
+  text-transform: uppercase;
+}
+
+.orbital-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+
+.orbital-core-halo {
+  position: absolute;
+  inset: -58%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(56, 189, 248, 0.34) 0%,
+    rgba(129, 140, 248, 0.16) 40%,
+    transparent 68%
+  );
+  animation: orbital-breathe 6s ease-in-out infinite;
+}
+
+.orbital-core-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 28%,
+    #e0f2fe 0%,
+    #7dd3fc 20%,
+    #38bdf8 52%,
+    #6366f1 100%
+  );
+  box-shadow:
+    0 0 26px rgba(56, 189, 248, 0.4),
+    inset -6px -8px 18px rgba(30, 27, 75, 0.55);
+}
+
+.orbital-core-pulse {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 1px solid rgba(125, 211, 252, 0.8);
+  pointer-events: none;
+  animation: orbital-pulse 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.orbital-satellite {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  will-change: transform;
+}
+
+.orbital-satellite-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--orbital-node);
+  box-shadow:
+    0 0 0 4px rgba(7, 11, 20, 0.72),
+    0 0 16px rgba(56, 189, 248, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.orbital-satellite-label {
+  position: absolute;
+  top: calc(100% - 5px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  pointer-events: none;
+}
+
+.orbital-satellite-label strong {
+  color: #cbd5e1;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  transition: color 0.2s ease;
+}
+
+.orbital-satellite-label span {
+  color: #7c8ba1;
+  font-size: 0.55rem;
+  letter-spacing: 0.04em;
+}
+
+.orbital-satellite.is-active .orbital-satellite-dot {
+  transform: scale(1.45);
+  box-shadow:
+    0 0 0 5px rgba(7, 11, 20, 0.78),
+    0 0 22px var(--orbital-node);
+}
+
+.orbital-satellite.is-active .orbital-satellite-label strong {
+  color: #f8fafc;
+}
+
+.orbital-hud {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(100%, 370px);
+  padding: 12px 14px 13px;
+  border: 1px solid rgba(125, 211, 252, 0.16);
+  border-radius: 14px;
+  background: linear-gradient(150deg, rgba(15, 23, 42, 0.86), rgba(7, 11, 20, 0.72));
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  box-shadow: inset 0 1px 0 rgba(248, 250, 252, 0.06);
+  text-align: left;
+}
+
+.orbital-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #7dd3fc;
+}
+
+.orbital-hud-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #94a3b8;
+  letter-spacing: 0.14em;
+}
+
+.orbital-hud-status i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--orbital-accent);
+  box-shadow: 0 0 8px var(--orbital-accent);
+}
+
+.orbital-hud-title {
+  margin: 6px 0 9px;
+  color: #f8fafc;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.orbital-hud-title span {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.orbital-hud-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+
+.orbital-hud-metrics div {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.35);
+}
+
+.orbital-hud-metrics dt {
+  color: #64748b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.orbital-hud-metrics dd {
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: #cbd5e1;
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orbital-hud-copy {
+  margin: 9px 0 0;
+  color: #94a3b8;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+@keyframes orbital-dash {
+  to {
+    stroke-dashoffset: -220;
+  }
+}
+
+@keyframes orbital-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbital-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes orbital-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .orbital-stage {
+    width: min(100%, 420px, 46vh);
+  }
+}
+
+@media (max-width: 1023px) {
+  .orbital-node {
+    gap: 8px;
+  }
+
+  .orbital-stage {
+    width: min(100%, 232px);
+  }
+
+  .orbital-hud {
+    width: min(100% - 12px, 340px);
+    padding: 10px 12px 11px;
+  }
+
+  .orbital-hud-copy {
+    display: none;
+  }
+}
+
+@media (max-height: 640px) and (max-width: 1023px) {
+  .orbital-stage {
+    width: min(100%, 172px);
+  }
+}
+
+.orbital-node.is-offscreen .orbital-ring ellipse,
+.orbital-node.is-offscreen .orbital-text-ring,
+.orbital-node.is-offscreen .orbital-core-halo {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbital-ring ellipse,
+  .orbital-text-ring,
+  .orbital-core-halo {
+    animation: none;
+  }
+
+  .orbital-core-pulse {
+    animation: none;
+    opacity: 0;
+  }
+
+  .orbital-satellite-dot,
+  .orbital-satellite-label strong {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   Particle sphere (Contact)
+   ============================================================ */
+
+.particle-sphere {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: manipulation;
 }
