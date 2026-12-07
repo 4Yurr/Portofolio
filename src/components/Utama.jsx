@@ -1,7 +1,7 @@
+import { useState } from 'react'
 import { motion as Motion } from 'framer-motion'
-import { Canvas } from '@react-three/fiber'
 import { FaCommentDots, FaDownload, FaGithub, FaLinkedin } from 'react-icons/fa'
-import HangingIdCard from './HangingIdCard'
+import CircularCarousel, { aboutPhotos } from './CircularCarousel'
 import { navigateToSection } from './PageTransition'
 
 const containerVariants = {
@@ -25,6 +25,8 @@ const itemVariants = {
 }
 
 const Utama = () => {
+  const [zoomed, setZoomed] = useState(false)
+
   return (
     <section className="hero-container" id="about-me">
       <Motion.div
@@ -34,8 +36,8 @@ const Utama = () => {
         whileInView="visible"
         viewport={{ once: false, amount: 0.15 }}
       >
-        <div className="hero-text-section">
-          <Motion.p variants={itemVariants} className="hero-eyebrow">
+        <div className="hero-text-section" data-nav-content>
+          <Motion.p variants={itemVariants} data-nav-heading className="hero-eyebrow">
             ABOUT ME
           </Motion.p>
           <Motion.h1 variants={itemVariants} className="hero-title">
@@ -91,21 +93,32 @@ const Utama = () => {
         </div>
 
         <Motion.div variants={itemVariants} className="hero-visual-section">
-          <div className="hero-lanyard-canvas">
-            <Canvas
-              dpr={[1, 2]}
-              camera={{ position: [0, 0, 6.4], fov: 38 }}
-              gl={{ antialias: true, alpha: true }}
-              style={{ touchAction: 'pan-y' }}
-              onCreated={({ camera }) => camera.lookAt(0, 0, 0)}
-            >
-              <ambientLight intensity={0.85} color="#e2e8f0" />
-              <directionalLight position={[3, 5, 5]} intensity={1.35} color="#f8fafc" />
-              <pointLight position={[-2.5, 1.5, 2.5]} color="#38bdf8" intensity={3.5} distance={8} />
-              <pointLight position={[2.5, -1, 2]} color="#818cf8" intensity={2.5} distance={8} />
-              <spotLight position={[-3, 4, 3]} angle={0.5} penumbra={1} intensity={0.75} color="#38bdf8" />
-              <HangingIdCard />
-            </Canvas>
+          <div
+            className="hero-carousel"
+            data-zoomed={zoomed || undefined}
+            onKeyDown={event => {
+              if (event.key === ' ' || event.key === 'Enter') setZoomed(true)
+              if (event.key === 'Escape') setZoomed(false)
+            }}
+            onKeyUp={event => {
+              if (event.key === ' ' || event.key === 'Enter') setZoomed(false)
+            }}
+            onBlur={() => setZoomed(false)}
+          >
+            <CircularCarousel
+              items={aboutPhotos}
+              preset="cylinder"
+              intro="rise"
+              cardWidth={248}
+              curve={zoomed ? 0 : 1}
+              tilt={-5}
+              perspective={2500}
+              autoplay={zoomed ? 'off' : 'drift'}
+              pauseOnHover={false}
+              parallax={zoomed ? 0 : 0.3}
+              focusOnClick={false}
+              onHoldChange={setZoomed}
+            />
           </div>
         </Motion.div>
       </Motion.div>

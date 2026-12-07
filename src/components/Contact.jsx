@@ -41,7 +41,7 @@ const Contact = () => {
             transition={{ duration: 0.5, ease: 'easeOut' }}
             viewport={{ once: false, amount: 0.15 }}
           >
-            <p className="contact-kicker">GET IN TOUCH</p>
+            <p data-nav-heading className="contact-kicker">GET IN TOUCH</p>
             <h2 className="contact-title">
               <span className="text-gradient-accent">Contact.</span>
             </h2>

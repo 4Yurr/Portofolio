@@ -7,6 +7,8 @@
 import { useCallback, useEffect, useState } from 'react'
 
 // ─── Storage keys (v2) ───────────────────────────────────────────────────────
+export const achievementYears = ['2023', '2024', '2025', '2026']
+
 export const LS_KEYS = {
   works:        'yurr_portfolio_v2_works',
   experiences:  'yurr_portfolio_v2_experiences',

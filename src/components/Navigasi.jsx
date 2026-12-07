@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { navigateToSection } from './PageTransition'
+import { navigateToSection, scrollToSection } from './PageTransition'
 
 const navItems = [
   { target: 'home', labelEn: 'Home', labelId: 'Home' },
@@ -28,25 +28,19 @@ const Navigasi = () => {
 
   useEffect(() => {
     const hash = window.location.hash.replace('#', '')
+    if (hash) scrollToSection(hash)
     setActive(navItems.some((item) => item.target === hash) ? hash : 'home')
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting)
-        if (!visible.length) return
+    const sections = navItems.map(item => document.getElementById(item.target)).filter(Boolean)
+    const navbar = document.querySelector('.navbar')
+    const updateActive = () => {
+      const line = navbar.getBoundingClientRect().bottom + 21
+      const section = sections.findLast(el => el.getBoundingClientRect().top <= line)
+      if (section) setActive(section.id)
+    }
 
-        visible.sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-        setActive(visible[0].target.id)
-      },
-      { rootMargin: '-35% 0px -55% 0px', threshold: [0, 0.25, 0.5, 1] },
-    )
-
-    navItems.forEach((item) => {
-      const element = document.getElementById(item.target)
-      if (element) observer.observe(element)
-    })
-
-    return () => observer.disconnect()
+    window.addEventListener('scroll', updateActive, { passive: true })
+    return () => window.removeEventListener('scroll', updateActive)
   }, [])
 
   const toggleLanguage = () => {

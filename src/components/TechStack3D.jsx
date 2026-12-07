@@ -3,193 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { motion as Motion } from 'framer-motion'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { ContactShadows, Environment, RoundedBox, Text } from '@react-three/drei'
-import {
-  SiArduino,
-  SiCplusplus,
-  SiCloudflare,
-  SiEspressif,
-  SiFigma,
-  SiFramer,
-  SiGithub,
-  SiGooglecolab,
-  SiLaravel,
-  SiOpencv,
-  SiPostgresql,
-  SiPython,
-  SiReact,
-  SiSupabase,
-  SiTailwindcss,
-  SiTensorflow,
-  SiThreedotjs,
-  SiTypescript,
-  SiVercel,
-  SiVite,
-} from 'react-icons/si'
+import { technologies as TECHS } from './tech-stack/technologies'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-
-const TECHS = [
-  {
-    name: 'React',
-    Icon: SiReact,
-    category: 'FRONTEND & WEB',
-    color: '#0284C7',
-    iconInk: '#FFFFFF',
-    description: 'Building fast, modular, and interactive user interfaces.',
-  },
-  {
-    name: 'TypeScript',
-    Icon: SiTypescript,
-    category: 'FRONTEND & WEB',
-    color: '#3178C6',
-    iconInk: '#FFFFFF',
-    description: 'Adding clear contracts and safer refactors across the frontend.',
-  },
-  {
-    name: 'Tailwind CSS',
-    Icon: SiTailwindcss,
-    category: 'FRONTEND & WEB',
-    color: '#0891B2',
-    iconInk: '#FFFFFF',
-    description: 'Turning design decisions into consistent, responsive interfaces.',
-  },
-  {
-    name: 'Next.js / Vite',
-    Icon: SiVite,
-    category: 'FRONTEND & WEB',
-    color: '#646CFF',
-    iconInk: '#FFFFFF',
-    description: 'Shipping production apps with fast routing and smooth dev loop.',
-  },
-  {
-    name: 'Framer Motion',
-    Icon: SiFramer,
-    category: 'FRONTEND & WEB',
-    color: '#0055FF',
-    iconInk: '#FFFFFF',
-    description: 'Giving interfaces weight, rhythm, and intentional motion.',
-  },
-  {
-    name: 'Three.js',
-    Icon: SiThreedotjs,
-    category: 'FRONTEND & WEB',
-    color: '#111827',
-    iconInk: '#FFFFFF',
-    description: 'Bringing real-time 3D scenes into the browser with WebGL.',
-  },
-  {
-    name: 'Laravel',
-    Icon: SiLaravel,
-    category: 'BACKEND & CLOUD',
-    color: '#DC2626',
-    iconInk: '#FFFFFF',
-    description: 'Structuring reliable server-side applications and APIs.',
-  },
-  {
-    name: 'Supabase',
-    Icon: SiSupabase,
-    category: 'BACKEND & CLOUD',
-    color: '#059669',
-    iconInk: '#FFFFFF',
-    description: 'Handling auth, database, and storage with a Postgres backend.',
-  },
-  {
-    name: 'PostgreSQL',
-    Icon: SiPostgresql,
-    category: 'BACKEND & CLOUD',
-    color: '#336791',
-    iconInk: '#FFFFFF',
-    description: 'Modeling data and querying it with a dependable relational engine.',
-  },
-  {
-    name: 'Vercel',
-    Icon: SiVercel,
-    category: 'BACKEND & CLOUD',
-    color: '#111827',
-    iconInk: '#FFFFFF',
-    description: 'Deploying frontend apps with preview builds and global delivery.',
-  },
-  {
-    name: 'Cloudflare',
-    Icon: SiCloudflare,
-    category: 'BACKEND & CLOUD',
-    color: '#EA580C',
-    iconInk: '#FFFFFF',
-    description: 'Keeping apps fast and resilient with edge networking.',
-  },
-  {
-    name: 'Git / GitHub',
-    Icon: SiGithub,
-    category: 'BACKEND & CLOUD',
-    color: '#181717',
-    iconInk: '#FFFFFF',
-    description: 'Tracking changes, reviewing work, and collaborating cleanly.',
-  },
-  {
-    name: 'Python',
-    Icon: SiPython,
-    category: 'AI & COMPUTER VISION',
-    color: '#FACC15',
-    iconInk: '#090C11',
-    description: 'Prototyping intelligent systems and data workflows with clarity.',
-  },
-  {
-    name: 'TensorFlow',
-    Icon: SiTensorflow,
-    category: 'AI & COMPUTER VISION',
-    color: '#EA580C',
-    iconInk: '#FFFFFF',
-    description: 'Training and deploying machine learning models at scale.',
-  },
-  {
-    name: 'OpenCV',
-    Icon: SiOpencv,
-    category: 'AI & COMPUTER VISION',
-    color: '#15803D',
-    iconInk: '#FFFFFF',
-    description: 'Turning images and video frames into visual understanding.',
-  },
-  {
-    name: 'Google Colab',
-    Icon: SiGooglecolab,
-    category: 'AI & COMPUTER VISION',
-    color: '#F9AB00',
-    iconInk: '#090C11',
-    description: 'Running experiments in a shared, GPU-ready notebook environment.',
-  },
-  {
-    name: 'ESP32',
-    Icon: SiEspressif,
-    category: 'EMBEDDED & IOT',
-    color: '#DC2626',
-    iconInk: '#FFFFFF',
-    description: 'Connecting sensors and devices to real-time embedded workflows.',
-  },
-  {
-    name: 'Arduino',
-    Icon: SiArduino,
-    category: 'EMBEDDED & IOT',
-    color: '#0E7490',
-    iconInk: '#FFFFFF',
-    description: 'Prototyping hardware ideas with approachable electronics tooling.',
-  },
-  {
-    name: 'C++',
-    Icon: SiCplusplus,
-    category: 'EMBEDDED & IOT',
-    color: '#1D4ED8',
-    iconInk: '#FFFFFF',
-    description: 'Writing efficient firmware where timing and resources matter.',
-  },
-  {
-    name: 'Figma',
-    Icon: SiFigma,
-    category: 'EMBEDDED & IOT',
-    color: '#EA580C',
-    iconInk: '#FFFFFF',
-    description: 'Translating ideas into precise layouts before any code is written.',
-  },
-]
 
 const KEYBOARD_KEYS = '1234567890qwertyuiop'
 const KEY_SPACING = 1.02
@@ -244,16 +60,21 @@ const KEYCAP_GEOMETRY = createKeycapGeometry()
 
 let audioContext
 
-function playKeycapSound() {
+async function unlockKeycapAudio() {
   if (typeof window === 'undefined') return
 
   const AudioContextClass = window.AudioContext || window.webkitAudioContext
   if (!AudioContextClass) return
 
   if (!audioContext) audioContext = new AudioContextClass()
-  if (audioContext.state === 'suspended') audioContext.resume()
+  if (audioContext.state !== 'running') await audioContext.resume().catch(() => {})
+  return audioContext.state === 'running'
+}
 
-  const now = audioContext.currentTime
+function playKeycapSound(volume = 1, delay = 0) {
+  if (audioContext?.state !== 'running') return
+
+  const now = audioContext.currentTime + delay
   const duration = 0.055
   const pitch = 0.92 + Math.random() * 0.16
   const sampleRate = audioContext.sampleRate
@@ -276,7 +97,7 @@ function playKeycapSound() {
   clickFilter.frequency.value = 1200 * pitch
 
   const clickGain = audioContext.createGain()
-  clickGain.gain.setValueAtTime(0.22, now)
+  clickGain.gain.setValueAtTime(0.22 * volume, now)
   clickGain.gain.exponentialRampToValueAtTime(0.001, now + duration)
 
   const thockFilter = audioContext.createBiquadFilter()
@@ -284,13 +105,14 @@ function playKeycapSound() {
   thockFilter.frequency.value = 420 * pitch
 
   const thockGain = audioContext.createGain()
-  thockGain.gain.setValueAtTime(0.18, now)
+  thockGain.gain.setValueAtTime(0.18 * volume, now)
   thockGain.gain.exponentialRampToValueAtTime(0.001, now + duration)
 
   source.connect(clickFilter).connect(clickGain).connect(audioContext.destination)
   source.connect(thockFilter).connect(thockGain).connect(audioContext.destination)
   source.start(now)
   source.stop(now + duration)
+  return source
 }
 
 function createIconTexture(Icon, color) {
@@ -332,6 +154,7 @@ function Keycap({
   const materialRef = useRef()
   const pressUntilRef = useRef(0)
   const revealAtRef = useRef(0)
+  const soundedAtRef = useRef(0)
   const texture = useMemo(
     () => createIconTexture(tech.Icon, tech.iconInk),
     [tech.Icon, tech.iconInk],
@@ -347,8 +170,14 @@ function Keycap({
 
   useEffect(() => {
     revealAtRef.current = revealStartedAt
-      ? revealStartedAt + index * FALL_STAGGER_MS
+      ? Math.max(Date.now(), revealStartedAt) + index * FALL_STAGGER_MS
       : 0
+    if (!revealStartedAt || REDUCED_MOTION || document.hidden) return
+    const sound = playKeycapSound(1.6, FALL_SECONDS + index * FALL_STAGGER_MS / 1000)
+    if (sound) {
+      soundedAtRef.current = revealAtRef.current
+      return () => sound.stop()
+    }
   }, [index, revealStartedAt])
 
   useFrame((_, delta) => {
@@ -371,6 +200,10 @@ function Keycap({
 
       const elapsed = (now - revealAtRef.current) / 1000
       const fall = THREE.MathUtils.clamp(elapsed / FALL_SECONDS, 0, 1)
+      if (fall === 1 && soundedAtRef.current !== revealAtRef.current) {
+        soundedAtRef.current = revealAtRef.current
+        if (!document.hidden && elapsed < FALL_SECONDS + BOUNCE_SECONDS) playKeycapSound(1.6)
+      }
       const fallOffset = FALL_HEIGHT * (1 - fall * fall)
       const bounceElapsed = elapsed - FALL_SECONDS
       const bounceProgress = THREE.MathUtils.clamp(bounceElapsed / BOUNCE_SECONDS, 0, 1)
@@ -551,6 +384,12 @@ const TechStack3D = () => {
   const [revealStartedAt, setRevealStartedAt] = useState(0)
   const active = TECHS[selected]
 
+  async function replayLanding() {
+    if (!await unlockKeycapAudio()) return
+    if (REDUCED_MOTION) playKeycapSound(1.6)
+    else setRevealStartedAt(Date.now())
+  }
+
   const pressKey = useCallback((index) => {
     setSelected(index)
     setPressSignal((current) => ({ index, token: current.token + 1 }))
@@ -565,8 +404,14 @@ const TechStack3D = () => {
       if (index !== -1) pressKey(index)
     }
 
+    window.addEventListener('pointerdown', unlockKeycapAudio, true)
+    window.addEventListener('pointerup', unlockKeycapAudio, true)
+    window.addEventListener('keydown', unlockKeycapAudio, true)
     window.addEventListener('keydown', handleKeyDown)
     return () => {
+      window.removeEventListener('pointerdown', unlockKeycapAudio, true)
+      window.removeEventListener('pointerup', unlockKeycapAudio, true)
+      window.removeEventListener('keydown', unlockKeycapAudio, true)
       window.removeEventListener('keydown', handleKeyDown)
       document.body.style.cursor = ''
     }
@@ -581,11 +426,14 @@ const TechStack3D = () => {
       viewport={{ once: false, amount: 0.15 }}
       onViewportEnter={() => setRevealStartedAt((current) => current || Date.now())}
     >
-      <div className="tech-heading">
+      <div data-nav-heading className="tech-heading">
         <h2 className="section-title">
           Tech <span className="text-gradient-accent">Stack</span>
         </h2>
         <p className="tech-hint">(hint: press a key)</p>
+        <button type="button" className="tech-replay" onClick={replayLanding}>
+          {REDUCED_MOTION ? 'Dengarkan suara tombol' : 'Ulangi dengan suara'}
+        </button>
       </div>
 
       <div className="tech-canvas">

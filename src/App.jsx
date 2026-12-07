@@ -10,7 +10,8 @@ import Experience from './components/Experience'
 import Achievements from './components/Achievements'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
-import CustomCursor from './components/CustomCursor'
+import SwarmCursor from './components/SwarmCursor'
+import GhostFibers from './components/GhostFibers'
 import ScrollProgress from './components/ScrollProgress'
 import { PageTransitionOverlay } from './components/PageTransition'
 import { LangProvider } from './data/portfolioLang.jsx'
@@ -42,9 +43,17 @@ function PortfolioApp() {
 
   return (
     <LangProvider>
-      <div className="site-shell">
-        <CustomCursor />
-
+      <SwarmCursor
+        className="site-shell"
+        count={400}
+        color="#b4a5cd"
+        accentColor="#dfd1fc"
+        size={2.6}
+        spread={90}
+        swirl={0.6}
+        clickEffect="burst"
+        hideCursor
+      >
         <AnimatePresence mode="wait">
           {!isLoaded ? (
             <Preloader
@@ -55,17 +64,10 @@ function PortfolioApp() {
             <Motion.main
               key="portfolio"
               className="site-main"
-              initial={{ scale: 0.96, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="ambient-backdrop" aria-hidden="true">
-                <div className="ambient-wash ambient-wash-cyan" />
-                <div className="ambient-wash ambient-wash-indigo" />
-                <div className="starfield" />
-                <div className="chart-arc" />
-                <div className="ambient-noise" />
-              </div>
               <Navigasi />
               <IntroScreen />
               <Utama />
@@ -82,7 +84,7 @@ function PortfolioApp() {
         </AnimatePresence>
         {isLoaded && <ScrollProgress />}
         {isLoaded && <PageTransitionOverlay />}
-      </div>
+      </SwarmCursor>
     </LangProvider>
   )
 }
@@ -100,6 +102,13 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <GhostFibers
+        className="site-background"
+        aria-hidden="true"
+        glowColor="#8b5cf6"
+        lineColor="#dfd1fc"
+        secondaryColor="#6f4ac5"
+      />
       <AnimatePresence mode="wait">
         {isAdminRoute ? (
           <Motion.div

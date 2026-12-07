@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { motion as Motion, useScroll, useSpring, useTransform } from 'framer-motion'
-import OrbitalNode from './OrbitalNode'
+import DitherVeil from './DitherVeil'
 
 const screenVariants = {
   hidden: { opacity: 0 },
@@ -42,9 +42,6 @@ function IntroScreen() {
       initial="hidden"
       animate="ready"
     >
-      <div className="intro-glow intro-glow-teal" aria-hidden="true" />
-      <div className="intro-vignette" aria-hidden="true" />
-
       <Motion.div className="intro-grid" variants={textVariants} initial="hidden" animate="visible">
         <Motion.div className="intro-left" style={{ y: textY, opacity: textOpacity }}>
           <Motion.div className="intro-status" variants={itemVariants}>
@@ -68,7 +65,7 @@ function IntroScreen() {
           className="intro-right"
           style={{ y: visualY, scale: visualScale }}
         >
-          <OrbitalNode />
+          <DitherVeil src="https://images.unsplash.com/photo-1737071371043-761e02b1ef95?q=80&w=1400&auto=format&fit=crop" />
         </Motion.div>
       </Motion.div>
     </Motion.section>

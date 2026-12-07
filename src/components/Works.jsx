@@ -271,7 +271,7 @@ const Works = () => {
     <section className="section-container works-section" id="works">
       <div className="works-inner">
         <Motion.div
-          className="section-heading"
+          data-nav-heading className="section-heading"
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}

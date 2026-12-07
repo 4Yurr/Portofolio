@@ -10,7 +10,7 @@ import {
   FiPlus, FiEdit2, FiTrash2, FiSave, FiX, FiUpload,
   FiLogOut, FiGrid, FiBriefcase, FiAward, FiImage,
 } from 'react-icons/fi'
-import { LS_KEYS, readLS, sortExperiences, sortWorks, writeLS } from '../data/portfolioStore'
+import { achievementYears, LS_KEYS, readLS, sortExperiences, sortWorks, writeLS } from '../data/portfolioStore'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
@@ -61,7 +61,7 @@ const FIELDS = {
   achievements: [
     { key: 'title',         label: 'Nama Penghargaan',  type: 'text',    required: true },
     { key: 'issuer',        label: 'Penyelenggara',     type: 'text' },
-    { key: 'year',          label: 'Tahun',             type: 'text' },
+    { key: 'year',          label: 'Tahun',             type: 'select', options: achievementYears, required: true },
     { key: 'level',         label: 'Tingkat',           type: 'select',
       options: ['Nasional','Provinsi','Kampus','Sertifikasi','Internasional'] },
     { key: 'description',   label: 'Deskripsi Singkat', type: 'textarea' },
@@ -162,6 +162,9 @@ const ItemForm = ({ tabKey, initial, onSave, onCancel }) => {
     })
     if (tabKey === 'works' && form.year && (!Number.isInteger(Number(form.year)) || Number(form.year) < 1000 || Number(form.year) > 9999)) {
       errs.year = 'Masukkan tahun yang valid'
+    }
+    if (tabKey === 'achievements' && !achievementYears.includes(String(form.year))) {
+      errs.year = 'Pilih tahun folder penghargaan'
     }
     if (tabKey === 'experiences' && form.year) {
       const years = String(form.year).match(/\b\d{4}\b/g) || []

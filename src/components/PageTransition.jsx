@@ -3,6 +3,33 @@ import { AnimatePresence, motion as Motion } from 'framer-motion'
 
 const TRANSITION_EVENT = 'yurr:section-transition'
 
+export function scrollToSection(id) {
+  const section = document.getElementById(id)
+  if (!section) return
+
+  document.querySelector('section[data-nav-selected]')?.removeAttribute('data-nav-selected')
+  section.setAttribute('data-nav-selected', '')
+  const content = section.querySelector('[data-nav-content]') ?? section.firstElementChild ?? section
+  const navbarBottom = document.querySelector('.navbar')?.getBoundingClientRect().bottom ?? 0
+  if (window.location.hash !== `#${id}`) {
+    window.history.replaceState(null, '', `#${id}`)
+  }
+  const landingDelta = () => {
+    const bounds = content.getBoundingClientRect()
+    const gap = Math.max(20, (window.innerHeight - navbarBottom - bounds.height) / 2)
+    return Math.max(section.getBoundingClientRect().top, bounds.top - navbarBottom - gap)
+  }
+  const top = window.scrollY + landingDelta()
+  window.scrollTo({ top: id === 'home' ? 0 : top, behavior: 'instant' })
+  if (id === 'home') return
+  const landedAt = window.scrollY
+  requestAnimationFrame(() => {
+    if (window.scrollY !== landedAt || window.location.hash !== `#${id}`) return
+    const delta = landingDelta()
+    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' })
+  })
+}
+
 /**
  * Dispatch a smooth enter/exit transition before scrolling to a section id.
  */
@@ -12,8 +39,7 @@ export function navigateToSection(targetId) {
 
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
   if (reducedMotion) {
-    const el = document.getElementById(id)
-    if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' })
+    scrollToSection(id)
     return
   }
 
@@ -41,13 +67,7 @@ export function PageTransitionOverlay() {
       setPhase('exiting')
 
       const midTimer = window.setTimeout(() => {
-        const el = document.getElementById(targetId)
-        if (el) {
-          el.scrollIntoView({ behavior: 'auto', block: 'start' })
-        }
-        if (window.location.hash !== `#${targetId}`) {
-          window.history.replaceState(null, '', `#${targetId}`)
-        }
+        scrollToSection(targetId)
         setPhase('entering')
       }, 220)
 

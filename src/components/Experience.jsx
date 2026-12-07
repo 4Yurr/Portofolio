@@ -144,7 +144,7 @@ const Experience = () => {
     <section className="section-container exp-section" id="experience">
       <div className="exp-inner">
         <Motion.div
-          className="section-heading"
+          data-nav-heading className="section-heading"
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}

@@ -1,3 +1,7 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
 /* --- index.css --- */
 /* 1. VARIABEL TEMA LIGHT MODE */
 :root {
@@ -756,25 +760,6 @@ body.preloader-active {
   color: #F8FAFC;
 }
 
-.intro-glow {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.intro-glow-teal {
-  background: radial-gradient(circle at 68% 46%, rgba(56, 189, 248, 0.14) 0%, rgba(99, 102, 241, 0.07) 28%, transparent 58%);
-}
-
-.intro-vignette {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(circle at 58% 48%, transparent 38%, rgba(7, 11, 20, 0.55) 100%);
-}
-
 .intro-grid {
   position: relative;
   z-index: 2;
@@ -805,10 +790,11 @@ body.preloader-active {
 
 .intro-right {
   position: relative;
-  width: 120%;
+  width: 100%;
   min-width: 0;
   height: 100%;
-  min-height: 240px;
+  max-height: 600px;
+  min-height: 0;
   overflow: visible;
 }
 
@@ -899,6 +885,7 @@ body.preloader-active {
   }
 
   .intro-right {
+    left: clamp(16px, 2vw, 32px);
     grid-column: 7 / span 6;
     grid-row: 1;
     height: 100%;
@@ -1002,7 +989,13 @@ body {
   overflow-x: hidden;
 }
 
-/* Global Layered Aurora, Architectural Grid & Fine Noise Texture */
+.ghost-fibers-container.site-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
 .ambient-backdrop {
   position: absolute;
   inset: 0;
@@ -1858,6 +1851,15 @@ body {
   letter-spacing: -0.03em;
 }
 
+.tech-replay {
+  padding: 6px 12px;
+  color: #7dd3fc;
+  font-size: .85rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .tech-hint {
   margin: 10px 0 0;
   color: var(--text-muted);
@@ -2184,11 +2186,22 @@ body {
   transform: translateY(-2px);
 }
 
-.hero-lanyard-canvas {
+.hero-carousel {
   width: 100%;
-  height: min(68vh, 620px);
-  min-height: 520px;
+  height: 560px;
   background: transparent;
+}
+
+.hero-carousel .circular-carousel__view {
+  transition: scale 320ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.hero-carousel[data-zoomed] .circular-carousel__view {
+  scale: 1.4;
+}
+
+.hero-carousel[data-zoomed] .circular-carousel__card:not([data-active]) {
+  visibility: hidden;
 }
 
 .scroll-indicator {
@@ -2245,7 +2258,7 @@ body {
     grid-template-columns: 1fr;
   }
 
-  .hero-lanyard-canvas {
+  .hero-carousel {
     max-width: 520px;
     height: 520px;
     min-height: 460px;
@@ -2267,7 +2280,7 @@ body {
     flex: 1 1 auto;
   }
 
-  .hero-lanyard-canvas {
+  .hero-carousel {
     height: 440px;
     min-height: 400px;
   }
@@ -3862,7 +3875,6 @@ body {
 .adm-login-root,
 .adm-root {
   min-height: 100vh;
-  background: #090c11;
   color: #e2e8f0;
   font-family: inherit;
 }
@@ -4761,8 +4773,7 @@ body {
 
   .starfield,
   .chart-arc,
-  .ambient-wash,
-  .intro-glow {
+  .ambient-wash {
     animation: none !important;
   }
 }
@@ -5320,4 +5331,47 @@ body {
   height: 100%;
   cursor: crosshair;
   touch-action: manipulation;
+}
+
+.ach-folder-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: safe flex-end;
+  gap: 2rem;
+  overflow-x: auto;
+  padding: 11rem 3rem 3rem;
+}
+
+.ach-folder-slot {
+  flex: none;
+  text-align: center;
+}
+
+.ach-folder-slot > p {
+  margin-top: 1.25rem;
+  color: var(--text-muted);
+}
+
+.ach-folder-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+}
+
+.ach-folder-pages button {
+  padding: .4rem .75rem;
+}
+
+.ach-lightbox-img-wrap {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+/* Keep the selected heading in place while the section fades in. */
+section[data-nav-selected] [data-nav-heading],
+#about-me[data-nav-selected] .hero-card,
+#tech-stack[data-nav-selected] .tech-content,
+#contact[data-nav-selected] .contact-form-card {
+  transform: none !important;
 }

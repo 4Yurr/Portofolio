@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { motion as Motion, AnimatePresence } from 'framer-motion'
 import { FiAward, FiExternalLink, FiX, FiZoomIn } from 'react-icons/fi'
-import { useAchievements } from '../data/portfolioStore'
+import Folder, { FOLDER_CAPACITY } from './Folder'
+import { achievementYears, useAchievements } from '../data/portfolioStore'
 import { useLang } from '../data/portfolioLang.jsx'
 import { useDialogFocus } from '../hooks/useDialogFocus'
 
@@ -19,11 +20,6 @@ const fadeUp = {
   show:   { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
 }
 
-const stagger = {
-  hidden: {},
-  show:   { transition: { staggerChildren: 0.07 } },
-}
-
 const overlayV = {
   hidden: { opacity: 0 },
   show:   { opacity: 1, transition: { duration: 0.22 } },
@@ -37,23 +33,6 @@ const lightboxImg = {
 }
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
-const EmptyState = ({ lang }) => (
-  <Motion.div
-    className="ach-empty"
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: false, amount: 0.15 }}
-  >
-    <div className="ach-empty-icon">
-      <FiAward size={30} />
-    </div>
-    <p className="ach-empty-label">
-      {lang === 'EN' ? 'Achievements coming soon…' : 'Data penghargaan sedang diperbarui…'}
-    </p>
-  </Motion.div>
-)
-
-// ─── Single achievement card ──────────────────────────────────────────────────
 const AchCard = ({ ach, onLightbox }) => {
   const { title, issuer, year, level, description, imageUrl, credentialUrl } = ach
 
@@ -145,27 +124,73 @@ const Lightbox = ({ ach, onClose }) => {
         exit="exit"
         onClick={(e) => e.stopPropagation()}
       >
-        <img src={ach.imageUrl} alt={ach.title} className="ach-lightbox-img" />
+        {ach.imageUrl && <img src={ach.imageUrl} alt={ach.title} className="ach-lightbox-img" />}
         <p className="ach-lightbox-caption">
           {ach.title}{ach.issuer ? `, ${ach.issuer}` : ''}
         </p>
+        <p>{[ach.year, ach.level].filter(Boolean).join(' ? ')}</p>
+        {ach.description && <p>{ach.description}</p>}
+        {ach.credentialUrl && <a className="ach-credential-link" href={ach.credentialUrl} target="_blank" rel="noopener noreferrer"><FiExternalLink /> Credential</a>}
       </Motion.div>
     </Motion.div>
   )
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
+function YearFolder({ year, entries, lang, onSelect }) {
+  const [page, setPage] = useState(0)
+  const pages = Math.max(1, Math.ceil(entries.length / FOLDER_CAPACITY))
+  const current = Math.min(page, pages - 1)
+  const start = current * FOLDER_CAPACITY
+  const items = entries.slice(start, start + FOLDER_CAPACITY).map(ach => ({
+    ...ach,
+    image: ach.imageUrl,
+  }))
+  const english = lang === 'EN'
+
+  return (
+    <div className="ach-folder-slot">
+      <Folder
+        key={current}
+        label={year}
+        mode="flap"
+        variant="clear"
+        paperColor="#f3f4f6"
+        frost={0.35}
+        layout="spread"
+        size={1.3}
+        items={items}
+        onItemClick={onSelect}
+      />
+      <p>{entries.length} {english ? (entries.length === 1 ? 'achievement' : 'achievements') : 'pencapaian'}</p>
+      {pages > 1 && (
+        <div className="ach-folder-pages">
+          <button type="button" disabled={current === 0} onClick={() => setPage(current - 1)} aria-label={english ? 'Previous page' : 'Halaman sebelumnya'}>?</button>
+          <span>{current + 1} / {pages}</span>
+          <button type="button" disabled={current + 1 === pages} onClick={() => setPage(current + 1)} aria-label={english ? 'Next page' : 'Halaman berikutnya'}>?</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 const Achievements = () => {
   const lang = useLang()
-  const { data: achievements, loading } = useAchievements()
+  const { data: achievements } = useAchievements()
   const [lightboxItem, setLightboxItem] = useState(null)
+
+  const folders = achievementYears.map(year => ({
+    year,
+    entries: achievements.filter(item => String(item.year).trim() === year),
+  }))
+  const unfiled = achievements.filter(item => !achievementYears.includes(String(item.year).trim()))
 
   return (
     <section className="section-container ach-section" id="achievements">
       <div className="ach-inner">
         {/* Header */}
         <Motion.div
-          className="section-heading"
+          data-nav-heading className="section-heading"
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
@@ -188,25 +213,15 @@ const Achievements = () => {
           </p>
         </Motion.div>
 
-        {/* Grid */}
-        {loading ? (
-          <div className="works-loading">
-            {[1, 2, 3, 4].map((i) => <div key={i} className="work-skeleton ach-skeleton" />)}
+        <div className="ach-folder-row">
+          {folders.map(({ year, entries }) => (
+            <YearFolder key={year} year={year} entries={entries} lang={lang} onSelect={setLightboxItem} />
+          ))}
+        </div>
+        {unfiled.length > 0 && (
+          <div className="ach-grid">
+            {unfiled.map(ach => <AchCard key={ach.id} ach={ach} onLightbox={setLightboxItem} />)}
           </div>
-        ) : achievements.length === 0 ? (
-          <EmptyState lang={lang} />
-        ) : (
-          <Motion.div
-            className="ach-grid"
-            variants={stagger}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: false, amount: 0.15 }}
-          >
-            {achievements.map((ach) => (
-              <AchCard key={ach.id} ach={ach} onLightbox={setLightboxItem} />
-            ))}
-          </Motion.div>
         )}
       </div>
 
