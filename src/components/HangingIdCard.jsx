@@ -58,29 +58,29 @@ function drawCardFace(ctx, photo) {
   ctx.clip()
 
   const background = ctx.createLinearGradient(0, 0, 512, 720)
-  background.addColorStop(0, '#0d1728')
-  background.addColorStop(0.52, '#102b45')
-  background.addColorStop(1, '#07111d')
+  background.addColorStop(0, '#1A1F24')
+  background.addColorStop(0.52, '#2B3138')
+  background.addColorStop(1, '#101214')
   ctx.fillStyle = background
   ctx.fillRect(0, 0, 512, 720)
 
   const glow = ctx.createRadialGradient(390, 130, 10, 390, 130, 280)
-  glow.addColorStop(0, 'rgba(34, 211, 238, 0.24)')
-  glow.addColorStop(1, 'rgba(34, 211, 238, 0)')
+  glow.addColorStop(0, 'rgba(255, 138, 0, 0.24)')
+  glow.addColorStop(1, 'rgba(255, 138, 0, 0)')
   ctx.fillStyle = glow
   ctx.fillRect(0, 0, 512, 720)
 
-  ctx.fillStyle = '#67e8f9'
-  ctx.font = '800 34px "Segoe UI", Arial, sans-serif'
+  ctx.fillStyle = '#FFD08A'
+  ctx.font = '800 34px Nunito, Arial, sans-serif'
   ctx.fillText('YURR.', 42, 68)
-  ctx.fillStyle = '#64748b'
-  ctx.font = '700 14px "Segoe UI", Arial, sans-serif'
+  ctx.fillStyle = '#9CA3AF'
+  ctx.font = '700 14px Nunito, Arial, sans-serif'
   ctx.textAlign = 'right'
   ctx.fillText('ID // 001', 470, 66)
   ctx.textAlign = 'left'
 
-  ctx.fillStyle = '#cbd5e1'
-  ctx.font = '700 16px "Segoe UI", Arial, sans-serif'
+  ctx.fillStyle = '#C4C7CC'
+  ctx.font = '700 16px Nunito, Arial, sans-serif'
   ctx.fillText('COMPUTER ENGINEERING, USK', 42, 120)
 
   const centerX = 256
@@ -93,49 +93,49 @@ function drawCardFace(ctx, photo) {
   if (photo) {
     drawCover(ctx, photo, centerX - radius, centerY - radius, radius * 2, radius * 2)
   } else {
-    ctx.fillStyle = '#0f172a'
+    ctx.fillStyle = '#1A1F24'
     ctx.fillRect(centerX - radius, centerY - radius, radius * 2, radius * 2)
-    ctx.fillStyle = '#67e8f9'
-    ctx.font = '800 72px "Segoe UI", Arial, sans-serif'
+    ctx.fillStyle = '#FFD08A'
+    ctx.font = '800 72px Nunito, Arial, sans-serif'
     ctx.textAlign = 'center'
     ctx.fillText('YR', centerX, centerY + 26)
     ctx.textAlign = 'left'
   }
   ctx.restore()
-  ctx.strokeStyle = 'rgba(103, 232, 249, 0.8)'
+  ctx.strokeStyle = 'rgba(255, 208, 138, 0.8)'
   ctx.lineWidth = 4
   ctx.beginPath()
   ctx.arc(centerX, centerY, radius, 0, Math.PI * 2)
   ctx.stroke()
 
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)'
+  ctx.strokeStyle = 'rgba(156, 163, 175, 0.22)'
   ctx.lineWidth = 2
   ctx.beginPath()
   ctx.moveTo(56, 464)
   ctx.lineTo(456, 464)
   ctx.stroke()
 
-  ctx.fillStyle = '#f8fafc'
-  ctx.font = 'italic 800 48px Georgia, serif'
+  ctx.fillStyle = '#F3F4F6'
+  ctx.font = 'italic 400 48px Lora, Georgia, serif'
   ctx.fillText('Yuraddin', 56, 536)
-  ctx.fillStyle = '#67e8f9'
-  ctx.font = '600 17px "Segoe UI", Arial, sans-serif'
+  ctx.fillStyle = '#FFD08A'
+  ctx.font = '600 17px Nunito, Arial, sans-serif'
   ctx.fillText('Full-Stack Developer', 58, 571)
 
-  ctx.strokeStyle = 'rgba(103, 232, 249, 0.85)'
+  ctx.strokeStyle = 'rgba(255, 208, 138, 0.85)'
   ctx.lineWidth = 3
   ctx.beginPath()
   ctx.moveTo(56, 650)
   ctx.bezierCurveTo(120, 620, 160, 680, 230, 642)
   ctx.bezierCurveTo(300, 606, 350, 666, 456, 628)
   ctx.stroke()
-  ctx.fillStyle = '#64748b'
-  ctx.font = '700 13px "Segoe UI", Arial, sans-serif'
+  ctx.fillStyle = '#9CA3AF'
+  ctx.font = '700 13px Nunito, Arial, sans-serif'
   ctx.fillText('AUTHORIZED • 2026', 56, 690)
 
   ctx.restore()
   roundedRect(ctx, 0, 0, 512, 720, 36)
-  ctx.strokeStyle = 'rgba(103, 232, 249, 0.45)'
+  ctx.strokeStyle = 'rgba(255, 208, 138, 0.45)'
   ctx.lineWidth = 4
   ctx.stroke()
 }
@@ -157,19 +157,19 @@ function createLanyardTexture() {
   canvas.width = 128
   canvas.height = 1024
   const ctx = canvas.getContext('2d')
-  ctx.fillStyle = '#080c14'
+  ctx.fillStyle = '#101214'
   ctx.fillRect(0, 0, 128, 1024)
   const stripe = ctx.createLinearGradient(0, 0, 128, 0)
-  stripe.addColorStop(0, '#050810')
-  stripe.addColorStop(0.5, '#182231')
-  stripe.addColorStop(1, '#050810')
+  stripe.addColorStop(0, '#101214')
+  stripe.addColorStop(0.5, '#1A1F24')
+  stripe.addColorStop(1, '#101214')
   ctx.fillStyle = stripe
   ctx.fillRect(0, 0, 128, 1024)
   ctx.save()
   ctx.translate(64, 0)
   ctx.rotate(Math.PI / 2)
-  ctx.fillStyle = '#67e8f9'
-  ctx.font = '800 34px "Segoe UI", Arial, sans-serif'
+  ctx.fillStyle = '#FFD08A'
+  ctx.font = '800 34px Nunito, Arial, sans-serif'
   for (let x = -140; x < 1100; x += 190) {
     ctx.fillText('YURR.DEV •', x, 11)
   }
@@ -423,16 +423,16 @@ const HangingIdCard = () => {
         <group position={[0, HOOK_OFFSET_Y, 0]}>
           <mesh position={[0, 0, 0.03]}>
             <torusGeometry args={[0.085, 0.025, 10, 28]} />
-            <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.2} />
+            <meshStandardMaterial color="#C4C7CC" metalness={0.9} roughness={0.2} />
           </mesh>
           <mesh position={[0, -0.11, 0.03]}>
             <boxGeometry args={[0.12, 0.18, 0.06]} />
-            <meshStandardMaterial color="#94a3b8" metalness={0.9} roughness={0.25} />
+            <meshStandardMaterial color="#9CA3AF" metalness={0.9} roughness={0.25} />
           </mesh>
         </group>
 
         <RoundedBox args={[1.62, 2.28, 0.09]} radius={0.09} smoothness={4}>
-          <meshStandardMaterial color="#0b1220" metalness={0.3} roughness={0.35} />
+          <meshStandardMaterial color="#1A1F24" metalness={0.3} roughness={0.35} />
         </RoundedBox>
         <mesh position={[0, 0, 0.052]}>
           <planeGeometry args={[1.57, 2.23]} />

@@ -1,0 +1,40 @@
+.signal-section { padding:clamp(5rem,9vw,8rem) 0 3rem; scroll-margin-top:3rem }
+.signal-inner { width:min(48rem,90%); margin-inline:auto }
+.signal-kicker { color:#fb923c; font: .82rem monospace; letter-spacing:.12em }
+.signal-inner h2 { margin:.4rem 0 1.5rem }
+.signal-inner h2 span { color:var(--accent) }
+.signal-terminal { background:#0a0a10e6; backdrop-filter:blur(16px); border:1px solid #ffffff24; border-radius:12px; overflow:hidden; font:.9rem/1.6 ui-monospace,monospace }
+.signal-terminal header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; padding:.85rem 1.2rem; background:#ffffff08; border-bottom:1px solid #ffffff20; font-size:clamp(.7rem,1.2vw,.85rem) }
+.signal-terminal small { color:#fb923c }
+.signal-dots { display:flex; gap:.35rem }
+.signal-dots i { width:.57rem; height:.57rem; border-radius:50%; background:#ed6178 }
+.signal-dots i:nth-child(2) { background:#e9ba48 }
+.signal-dots i:nth-child(3) { background:#52cd96 }
+.signal-boot,.signal-terminal form { padding:clamp(1rem,3vw,1.75rem) }
+.signal-boot { color:#d2d2d7; border-bottom:1px solid #ffffff1a }
+.signal-boot p + p { color:#a2a2ae }
+.signal-terminal label { display:flex; align-items:baseline; gap:.6rem; margin-bottom:1rem }
+.signal-terminal label span { min-width:8rem; color:#fdb579 }
+.signal-terminal :is(input,textarea) { width:100%; min-width:0; padding:.65rem .8rem; border-radius:5px; border:1px solid #ffffff26; background:#ffffff08; color:white; font:inherit }
+.signal-terminal textarea { resize:vertical }
+.signal-terminal ::placeholder { color:#93939d }
+.signal-terminal :focus-visible { outline:2px solid #fb923c; outline-offset:2px }
+.signal-send { display:inline-flex; gap:.6rem; align-items:center; padding:.65rem 1rem; background:#f97316; box-shadow:0 0 16px #f9731628; color:#18100a; border-radius:5px; font-weight:750; cursor:pointer }
+.signal-send:hover { background:#fb923c }
+.signal-log { overflow-wrap:anywhere; margin-top:1rem; color:#ddd }
+.signal-reset { color:#ffb77a; cursor:pointer; margin-top:.5rem }
+.signal-marquee { margin-top:3rem; overflow:hidden; user-select:none; pointer-events:none; mask-image:linear-gradient(to right,transparent,#000 12% 88%,transparent) }
+.signal-row { overflow:hidden; font:800 clamp(3rem,7vw,6rem)/1 var(--font-primary); letter-spacing:-.05em; white-space:nowrap; color:#ffffff10 }
+.signal-track,.signal-copy { display:flex; width:max-content }
+.signal-copy { flex:none; justify-content:space-around; min-width:100vw }
+.signal-copy span { padding-right:.6em }
+.signal-copy b { color:#f9731633 }
+.signal-row:nth-child(2) { color:#ffffff0c }
+.signal-row:nth-child(2) b { color:#f9731626 }
+@media(prefers-reduced-motion:no-preference) {
+  .signal-track { animation:signal-scroll 28s linear infinite }
+  .signal-row:nth-child(2) .signal-track { animation-duration:32s; animation-direction:reverse }
+  @keyframes signal-scroll { to { transform:translateX(-50%) } }
+}
+@media(max-width:639px) { .signal-terminal label { flex-direction:column; align-items:stretch; gap:.25rem } }
+

@@ -1,143 +1,54 @@
-import { useState } from 'react'
-import { motion as Motion } from 'framer-motion'
-import { FaCommentDots, FaDownload, FaGithub, FaLinkedin } from 'react-icons/fa'
-import CircularCarousel, { aboutPhotos } from './CircularCarousel'
+import { useRef } from 'react'
+import { useInView, useReducedMotion } from 'framer-motion'
+import { FiArrowDown, FiDownload, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi'
+import { useLang } from '../data/portfolioLang'
+import portrait from '../assets/Profil.png'
 import { navigateToSection } from './PageTransition'
+import './AboutEditorial.css'
 
-const containerVariants = {
-  hidden: { opacity: 0, y: 22, scale: 0.985 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.6,
-      ease: [0.22, 1, 0.36, 1],
-      staggerChildren: 0.1,
-      delayChildren: 0.15,
-    },
-  },
+function jump(event, id) {
+  event.preventDefault()
+  navigateToSection(id)
 }
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 22 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
-}
-
-const Utama = () => {
-  const [zoomed, setZoomed] = useState(false)
-
-  return (
-    <section className="hero-container" id="about-me">
-      <Motion.div
-        className="hero-card"
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: false, amount: 0.15 }}
-      >
-        <div className="hero-text-section" data-nav-content>
-          <Motion.p variants={itemVariants} data-nav-heading className="hero-eyebrow">
-            ABOUT ME
-          </Motion.p>
-          <Motion.h1 variants={itemVariants} className="hero-title">
-            Hi, I&apos;m <span className="hero-name-gradient">Yuraddin</span>
-          </Motion.h1>
-          <Motion.p variants={itemVariants} className="hero-role">
-            Computer Engineering Student &amp; Full-Stack Developer
-          </Motion.p>
-          <Motion.p variants={itemVariants} className="hero-description">
-            Mahasiswa S1 Teknik Komputer Universitas Syiah Kuala yang berfokus pada pengembangan
-            aplikasi web modern, Artificial Intelligence, Computer Vision, dan sistem tertanam
-            (IoT).
-          </Motion.p>
-          <Motion.div variants={itemVariants} className="hero-buttons">
-            <div className="hero-button-row">
-              <a href="/CV.pdf" download="CV_Yuraddin.pdf" className="btn-primary hero-button">
-                <FaDownload aria-hidden="true" />
-                Download CV
-              </a>
-              <a
-                href="https://github.com/4Yurr"
-                target="_blank"
-                rel="noreferrer"
-                className="btn-outline hero-button"
-              >
-                <FaGithub aria-hidden="true" />
-                GitHub
-              </a>
-              <a
-                href="https://www.linkedin.com/in/yuraddin-b0302b2aa/"
-                target="_blank"
-                rel="noreferrer"
-                className="btn-outline hero-button"
-              >
-                <FaLinkedin aria-hidden="true" />
-                LinkedIn
-              </a>
-            </div>
-            <div className="hero-button-row">
-              <a
-                href="#contact"
-                className="hero-contact-button"
-                onClick={(e) => {
-                  e.preventDefault()
-                  navigateToSection('contact')
-                }}
-              >
-                <FaCommentDots aria-hidden="true" />
-                Contact Me
-              </a>
-            </div>
-          </Motion.div>
+export default function Utama() {
+  const lang = useLang()
+  const en = lang === 'EN'
+  const section = useRef(null)
+  const entered = useInView(section, { once: true, amount: 'some' })
+  const reduced = useReducedMotion()
+  function point(e) {
+    if (reduced || e.pointerType !== 'mouse') return
+    const stage = e.currentTarget
+    const b = stage.getBoundingClientRect()
+    const x = e.clientX - b.left, y = e.clientY - b.top
+    stage.style.setProperty('--mx', x + 'px')
+    stage.style.setProperty('--my', y + 'px')
+    stage.style.setProperty('--dx', (x / b.width - 0.5) * 17 + 'px')
+    stage.style.setProperty('--dy', (y / b.height - 0.5) * 11 + 'px')
+    stage.dataset.pointing = 'true'
+  }
+  return <section ref={section} id="about-me" className="ae-about" data-entered={entered} aria-labelledby="ae-name">
+    <div className="ae-inner" data-nav-content>
+      <div className="ae-poster">
+        <div className="ae-stage" onPointerMove={point} onPointerLeave={e => { delete e.currentTarget.dataset.pointing; e.currentTarget.style.removeProperty('--dx'); e.currentTarget.style.removeProperty('--dy') }}>
+          <h2 id="ae-name" data-nav-heading aria-label="Yuraddin">{Array.from('YURADDIN', (letter, i) => <span key={i} aria-hidden="true" style={{ '--i': i }}>{letter}</span>)}</h2>
+          <div className="ae-portrait"><img src={portrait} alt={en ? 'Portrait of Yuraddin' : 'Potret Yuraddin'} /></div>
+          <span className="ae-ring" aria-hidden="true" />
         </div>
-
-        <Motion.div variants={itemVariants} className="hero-visual-section">
-          <div
-            className="hero-carousel"
-            data-zoomed={zoomed || undefined}
-            onKeyDown={event => {
-              if (event.key === ' ' || event.key === 'Enter') setZoomed(true)
-              if (event.key === 'Escape') setZoomed(false)
-            }}
-            onKeyUp={event => {
-              if (event.key === ' ' || event.key === 'Enter') setZoomed(false)
-            }}
-            onBlur={() => setZoomed(false)}
-          >
-            <CircularCarousel
-              items={aboutPhotos}
-              preset="cylinder"
-              intro="rise"
-              cardWidth={248}
-              curve={zoomed ? 0 : 1}
-              tilt={-5}
-              perspective={2500}
-              autoplay={zoomed ? 'off' : 'drift'}
-              pauseOnHover={false}
-              parallax={zoomed ? 0 : 0.3}
-              focusOnClick={false}
-              onHoldChange={setZoomed}
-            />
+        <div className="ae-intro">
+          <h3>Full-Stack Developer <em>Software &amp; Technology Enthusiast</em></h3>
+        </div>
+        <div className="ae-details">
+          <div className="ae-actions">
+            <a href="/CV.pdf" download="CV_Yuraddin.pdf"><FiDownload />{en ? 'Download CV' : 'Unduh CV'}</a>
+            <a href="https://github.com/4Yurr" target="_blank" rel="noreferrer"><FiGithub />GitHub</a>
+            <a href="https://www.linkedin.com/in/yuraddin-b0302b2aa/" target="_blank" rel="noreferrer"><FiLinkedin />LinkedIn</a>
+            <a href="#contact" onClick={e => jump(e, 'contact')}><FiMail />{en ? 'Contact me' : 'Hubungi saya'}</a>
           </div>
-        </Motion.div>
-      </Motion.div>
-
-      <a
-        href="#tech-stack"
-        className="scroll-indicator"
-        aria-label="Scroll ke Tech Stack"
-        onClick={(e) => {
-          e.preventDefault()
-          navigateToSection('tech-stack')
-        }}
-      >
-        <span className="scroll-mouse">
-          <span className="scroll-dot" />
-        </span>
-      </a>
-    </section>
-  )
+        </div>
+      </div>
+      <a className="ae-next" href="#tech-stack" onClick={e => jump(e, 'tech-stack')}>Tech Stack <FiArrowDown /></a>
+    </div>
+  </section>
 }
-
-export default Utama

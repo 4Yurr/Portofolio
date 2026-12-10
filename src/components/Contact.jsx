@@ -1,151 +1,66 @@
 import { useState } from 'react'
-import { motion as Motion } from 'framer-motion'
-import { FaEnvelope, FaGithub, FaLinkedin } from 'react-icons/fa'
-import ParticleSphere from './ParticleSphere'
+import { FiTerminal } from 'react-icons/fi'
+import { useLang } from '../data/portfolioLang'
+import './ContactTerminal.css'
 
-const EMAIL = 'yuraddin@yurr.my.id'
+const email = 'yuraddin@yurr.my.id'
 
-const Contact = () => {
-  const [form, setForm] = useState({ name: '', email: '', message: '' })
-  const [status, setStatus] = useState('idle')
-
-  const updateField = (event) => {
-    const { name, value } = event.target
-    setForm((current) => ({ ...current, [name]: value }))
-  }
-
-  const handleSubmit = (event) => {
-    event.preventDefault()
-    if (status === 'sending') return
-
-    setStatus('sending')
-    const subject = encodeURIComponent(`Portfolio inquiry from ${form.name || 'visitor'}`)
-    const body = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`,
-    )
-
-    window.setTimeout(() => {
-      setStatus('sent')
-      window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`
-    }, 800)
-  }
-
-  return (
-    <section className="contact-section" id="contact">
-      <div className="contact-inner">
-        <div className="contact-grid">
-          <Motion.div
-            className="contact-form-card"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
-            viewport={{ once: false, amount: 0.15 }}
-          >
-            <p data-nav-heading className="contact-kicker">GET IN TOUCH</p>
-            <h2 className="contact-title">
-              <span className="text-gradient-accent">Contact.</span>
-            </h2>
-
-            <form className="contact-form" onSubmit={handleSubmit}>
-              <label className="contact-field">
-                <span>Your Name</span>
-                <input
-                  className="contact-input"
-                  type="text"
-                  name="name"
-                  value={form.name}
-                  onChange={updateField}
-                  placeholder="What's your name?"
-                  autoComplete="name"
-                  required
-                />
-              </label>
-
-              <label className="contact-field">
-                <span>Your Email</span>
-                <input
-                  className="contact-input"
-                  type="email"
-                  name="email"
-                  value={form.email}
-                  onChange={updateField}
-                  placeholder="What's your email?"
-                  autoComplete="email"
-                  required
-                />
-              </label>
-
-              <label className="contact-field">
-                <span>Your Message</span>
-                <textarea
-                  className="contact-input contact-textarea"
-                  name="message"
-                  rows={5}
-                  value={form.message}
-                  onChange={updateField}
-                  placeholder="What do you want to say?"
-                  required
-                />
-              </label>
-
-              <div className="contact-form-actions">
-                <button className="contact-send" type="submit" disabled={status === 'sending'}>
-                  {status === 'sending' ? 'Sending...' : 'Send'}
-                </button>
-
-                <div className="contact-quick-links">
-                  <a
-                    className="contact-quick-link"
-                    href={`mailto:${EMAIL}`}
-                    aria-label={`Email ${EMAIL}`}
-                    title={EMAIL}
-                  >
-                    <FaEnvelope aria-hidden="true" />
-                  </a>
-                  <a
-                    className="contact-quick-link"
-                    href="https://github.com/4Yurr"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub 4Yurr"
-                    title="GitHub: 4Yurr"
-                  >
-                    <FaGithub aria-hidden="true" />
-                  </a>
-                  <a
-                    className="contact-quick-link"
-                    href="https://www.linkedin.com/in/yuraddin-b0302b2aa/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn Yuraddin"
-                    title="LinkedIn"
-                  >
-                    <FaLinkedin aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-
-              {status === 'sent' && (
-                <p className="contact-form-status" role="status" aria-live="polite">
-                  Message ready. Opening your email app.
-                </p>
-              )}
-            </form>
-          </Motion.div>
-
-          <Motion.div
-            className="contact-sphere-stage"
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.65, ease: 'easeOut', delay: 0.1 }}
-            viewport={{ once: false, amount: 0.15 }}
-          >
-            <ParticleSphere />
-          </Motion.div>
-        </div>
-      </div>
-    </section>
-  )
+function Marquee({ children }) {
+  return <div className="signal-row"><div className="signal-track">{[0,1].map(copy =>
+    <div className="signal-copy" key={copy}>{[0,1,2].map(i => <span key={i}>{children}</span>)}</div>
+  )}</div></div>
 }
 
-export default Contact
+export default function Contact() {
+  const english = useLang() === 'EN'
+  const [draft, setDraft] = useState(null)
+  const [error, setError] = useState(false)
+  function submit(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const fields = new FormData(form)
+    const [name, sender, message] = ['name','email','message'].map(key => fields.get(key).trim())
+    for (const key of ['name','message']) {
+      if (!fields.get(key).trim()) {
+        const field = form.elements[key]
+        field.setCustomValidity(english ? 'Please enter some text.' : 'Isi kolom ini dengan teks.')
+        field.reportValidity()
+        return
+      }
+    }
+    setDraft({name, sender})
+    try {
+      const subject = encodeURIComponent('Portfolio inquiry from ' + name)
+      const body = encodeURIComponent('Name: ' + name + '\nEmail: ' + sender + '\n\n' + message)
+      window.location.href = 'mailto:' + email + '?subject=' + subject + '&body=' + body
+      setError(false)
+    } catch { setError(true) }
+  }
+  return <section className="signal-section" id="contact">
+    <div className="signal-inner" data-nav-content>
+      <p className="signal-kicker" data-nav-heading>GET IN TOUCH</p>
+      <h2 className="section-title">Contact<span>.</span></h2>
+      <div className="signal-terminal">
+        <header><span className="signal-dots" aria-hidden="true"><i/><i/><i/></span><span>yurr@space-station:~/contact</span><small>SSH // ACTIVE</small></header>
+        <div className="signal-boot"><p>YURR-OS v2.6 // {english ? 'Deep Space Comms Shell ready.' : 'Terminal komunikasi siap.'}</p>
+          <p>{english ? 'Type your details below to prepare an email draft.' : 'Isi detail di bawah untuk menyiapkan draf email.'}</p></div>
+        <form onSubmit={submit} onReset={() => {setDraft(null); setError(false)}} onInput={e => {e.target.setCustomValidity(''); setDraft(null)}}>
+          <label><span>const name =</span><input name="name" autoComplete="name" required placeholder={english ? '"Your name"' : '"Nama Anda"'}/></label>
+          <label><span>const email =</span><input type="email" autoComplete="email" name="email" required placeholder='"email@domain.com"'/></label>
+          <label><span>const msg =</span><textarea name="message" rows={3} required placeholder={english ? '"Hello YURR, let’s collaborate..."' : '"Halo YURR, mari berkolaborasi..."'}/></label>
+          <button className="signal-send" type="submit"><FiTerminal/>Execute Send()</button>
+          <div role="status">{draft && <div className="signal-log">
+            <p>$ send-signal --from "{draft.name}" &lt;{draft.sender}&gt;</p>
+            <p>{error ? (english ? 'Could not open the email app. Retry or email ' : 'Aplikasi email gagal dibuka. Coba lagi atau kirim ke ') + email :
+            (english ? 'Finish sending in your email app. If it did not open, email ' : 'Selesaikan pengiriman di aplikasi email. Jika aplikasi tidak terbuka, kirim ke ') + email}.</p>
+          </div>}</div>
+          {draft && <button className="signal-reset" type="reset">$ clear --new-message</button>}
+        </form>
+      </div>
+    </div>
+    <div className="signal-marquee" aria-hidden="true">
+      <Marquee>Hello I'm YURR<b>.</b></Marquee>
+      <Marquee>Fullstack Web Developer <b>&amp;</b> IoT Engineer</Marquee>
+    </div>
+  </section>
+}

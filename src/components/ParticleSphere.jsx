@@ -142,7 +142,7 @@ const ParticleSphere = () => {
         velocities[index * 2] = velocityX
         velocities[index * 2 + 1] = velocityY
 
-        const hue = 196 + (1 - depth) * 58
+        const hue = 25 + (1 - depth) * 10
         const alpha = Math.min(1, 0.14 + depth * 0.68 + shockBoost)
         const size = 0.7 + depth * 1.5 + shockBoost * 2
 

@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { motion as Motion, useScroll, useSpring, useTransform } from 'framer-motion'
+import FluidType from './ui/fluid-type'
 import DitherVeil from './DitherVeil'
 
 const screenVariants = {
@@ -45,19 +46,19 @@ function IntroScreen() {
       <Motion.div className="intro-grid" variants={textVariants} initial="hidden" animate="visible">
         <Motion.div className="intro-left" style={{ y: textY, opacity: textOpacity }}>
           <Motion.div className="intro-status" variants={itemVariants}>
-            YURR.MY.ID // FULL STACK DEVELOPER
+            YURR.MY.ID
           </Motion.div>
-          <Motion.div className="intro-kicker" variants={itemVariants}>
-            FULL STACK
-          </Motion.div>
-          <Motion.h1 className="intro-title" variants={itemVariants}>
-            DEVELOPER
+          <Motion.h1 variants={itemVariants}>
+            <span className="intro-kicker">FULL STACK</span>{' '}
+            <FluidType
+              className="intro-title"
+              lines={['DEVELOPER']}
+              colors={['#576577', '#e4e9ec', '#c45b0c', '#ffd08a']}
+              outline="#ffd8a6"
+            />
           </Motion.h1>
-          <Motion.p className="intro-serif intro-serif-small" variants={itemVariants}>
-            Designing &amp; crafting
-          </Motion.p>
-          <Motion.p className="intro-serif intro-serif-big" variants={itemVariants}>
-            Interfaces
+          <Motion.p className="intro-caption" variants={itemVariants}>
+            Designing &amp; crafting interfaces
           </Motion.p>
         </Motion.div>
 

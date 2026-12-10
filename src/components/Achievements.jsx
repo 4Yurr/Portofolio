@@ -1,238 +1,124 @@
-import { useState } from 'react'
-import { motion as Motion, AnimatePresence } from 'framer-motion'
-import { FiAward, FiExternalLink, FiX, FiZoomIn } from 'react-icons/fi'
-import Folder, { FOLDER_CAPACITY } from './Folder'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { FiArrowLeft, FiExternalLink, FiX } from 'react-icons/fi'
 import { achievementYears, useAchievements } from '../data/portfolioStore'
-import { useLang } from '../data/portfolioLang.jsx'
-import { useDialogFocus } from '../hooks/useDialogFocus'
+import { useLang } from '../data/portfolioLang'
+import Folder, { FOLDER_CAPACITY } from './Folder'
+import './AchievementArchive.css'
 
-// ─── Level badge colour map ───────────────────────────────────────────────────
-const LEVEL_COLORS = {
-  Nasional:     'ach-badge-nasional',
-  Provinsi:     'ach-badge-provinsi',
-  Kampus:       'ach-badge-kampus',
-  Sertifikasi:  'ach-badge-sertifikasi',
+function CertificateFolder({ year, entries, page = 0, open = false, onOpenChange, onSelect }) {
+  const papers = entries.slice(page * FOLDER_CAPACITY, (page + 1) * FOLDER_CAPACITY)
+    .map(entry => ({ ...entry, image: entry.imageUrl }))
+  return <Folder label={year} variant="clear" mode="flap" layout="spread"
+    paperColor="#f3f4f6" frost={0.35} items={papers} open={open} intro={false}
+    draggable={false} zoomOnClick={false} closeOnOutsideClick={false}
+    onOpenChange={onOpenChange} onItemClick={onSelect}/>
+}
+function Entry({ item, onDetail, english }) {
+  return <article className="archive-entry">
+    {item.imageUrl && <button onClick={() => onDetail(item)} aria-label={(english ? 'View certificate: ' : 'Lihat sertifikat: ') + item.title}><img src={item.imageUrl} alt={item.title} loading="lazy"/></button>}
+    <h3>{item.title}</h3>
+    <p>{[item.issuer, item.date || item.year, item.level].filter(Boolean).join(' · ')}</p>
+    {item.description && <p>{item.description}</p>}
+    {item.credentialUrl && <a href={item.credentialUrl} target="_blank" rel="noreferrer"><FiExternalLink/> {english ? 'View credential' : 'Lihat kredensial'}</a>}
+  </article>
 }
 
-// ─── Framer variants ──────────────────────────────────────────────────────────
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
-}
-
-const overlayV = {
-  hidden: { opacity: 0 },
-  show:   { opacity: 1, transition: { duration: 0.22 } },
-  exit:   { opacity: 0, transition: { duration: 0.18 } },
-}
-
-const lightboxImg = {
-  hidden: { opacity: 0, scale: 0.88 },
-  show:   { opacity: 1, scale: 1, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } },
-  exit:   { opacity: 0, scale: 0.92, transition: { duration: 0.2 } },
-}
-
-// ─── Empty state ──────────────────────────────────────────────────────────────
-const AchCard = ({ ach, onLightbox }) => {
-  const { title, issuer, year, level, description, imageUrl, credentialUrl } = ach
-
-  return (
-    <Motion.article
-      className="ach-card"
-      variants={fadeUp}
-      whileHover={{ y: -5 }}
-      transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-    >
-      {/* Image / preview */}
-      <div
-        className="ach-card-img-wrap"
-        onClick={() => imageUrl && onLightbox(ach)}
-        role={imageUrl ? 'button' : undefined}
-        tabIndex={imageUrl ? 0 : undefined}
-        onKeyDown={(e) => e.key === 'Enter' && imageUrl && onLightbox(ach)}
-        aria-label={imageUrl ? `View certificate for ${title}` : undefined}
-      >
-        {imageUrl ? (
-          <>
-            <img src={imageUrl} alt={title} className="ach-card-img" loading="lazy" />
-            <div className="ach-card-zoom-hint">
-              <FiZoomIn size={18} />
-            </div>
-          </>
-        ) : (
-          <div className="ach-card-img-placeholder">
-            <FiAward size={32} opacity={0.35} />
-          </div>
-        )}
-
-        {/* Level badge */}
-        {level && (
-          <span className={`ach-level-badge ${LEVEL_COLORS[level] ?? 'ach-badge-sertifikasi'}`}>
-            {level}
-          </span>
-        )}
-      </div>
-
-      {/* Meta */}
-      <div className="ach-card-body">
-        {year && <span className="ach-year">{year}</span>}
-        <h3 className="ach-card-title">{title}</h3>
-        {issuer && <p className="ach-card-issuer">{issuer}</p>}
-        {description && <p className="ach-card-desc">{description}</p>}
-
-        {credentialUrl && (
-          <a
-            href={credentialUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ach-credential-link"
-          >
-            <FiExternalLink size={13} />
-            Credential
-          </a>
-        )}
-      </div>
-    </Motion.article>
-  )
-}
-
-// ─── Lightbox ─────────────────────────────────────────────────────────────────
-const Lightbox = ({ ach, onClose }) => {
-  const dialogRef = useDialogFocus(onClose)
-
-  return (
-    <Motion.div
-      ref={dialogRef}
-      className="ach-lightbox-overlay"
-      variants={overlayV}
-      initial="hidden"
-      animate="show"
-      exit="exit"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={ach.title}
-    >
-      <button className="works-modal-close ach-lightbox-close" onClick={onClose} aria-label="Close">
-        <FiX size={18} />
-      </button>
-      <Motion.div
-        className="ach-lightbox-img-wrap"
-        variants={lightboxImg}
-        initial="hidden"
-        animate="show"
-        exit="exit"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {ach.imageUrl && <img src={ach.imageUrl} alt={ach.title} className="ach-lightbox-img" />}
-        <p className="ach-lightbox-caption">
-          {ach.title}{ach.issuer ? `, ${ach.issuer}` : ''}
-        </p>
-        <p>{[ach.year, ach.level].filter(Boolean).join(' ? ')}</p>
-        {ach.description && <p>{ach.description}</p>}
-        {ach.credentialUrl && <a className="ach-credential-link" href={ach.credentialUrl} target="_blank" rel="noopener noreferrer"><FiExternalLink /> Credential</a>}
-      </Motion.div>
-    </Motion.div>
-  )
-}
-
-// ─── Main component ───────────────────────────────────────────────────────────
-function YearFolder({ year, entries, lang, onSelect }) {
+export default function Achievements() {
+  const english = useLang() === 'EN'
+  const { data } = useAchievements()
+  const [year, setYear] = useState(null)
+  const [stage, setStage] = useState('closed')
+  const [detail, setDetail] = useState(null)
   const [page, setPage] = useState(0)
-  const pages = Math.max(1, Math.ceil(entries.length / FOLDER_CAPACITY))
-  const current = Math.min(page, pages - 1)
-  const start = current * FOLDER_CAPACITY
-  const items = entries.slice(start, start + FOLDER_CAPACITY).map(ach => ({
-    ...ach,
-    image: ach.imageUrl,
-  }))
-  const english = lang === 'EN'
-
-  return (
-    <div className="ach-folder-slot">
-      <Folder
-        key={current}
-        label={year}
-        mode="flap"
-        variant="clear"
-        paperColor="#f3f4f6"
-        frost={0.35}
-        layout="spread"
-        size={1.3}
-        items={items}
-        onItemClick={onSelect}
-      />
-      <p>{entries.length} {english ? (entries.length === 1 ? 'achievement' : 'achievements') : 'pencapaian'}</p>
-      {pages > 1 && (
-        <div className="ach-folder-pages">
-          <button type="button" disabled={current === 0} onClick={() => setPage(current - 1)} aria-label={english ? 'Previous page' : 'Halaman sebelumnya'}>?</button>
-          <span>{current + 1} / {pages}</span>
-          <button type="button" disabled={current + 1 === pages} onClick={() => setPage(current + 1)} aria-label={english ? 'Next page' : 'Halaman berikutnya'}>?</button>
-        </div>
-      )}
-    </div>
-  )
-}
-
-const Achievements = () => {
-  const lang = useLang()
-  const { data: achievements } = useAchievements()
-  const [lightboxItem, setLightboxItem] = useState(null)
-
-  const folders = achievementYears.map(year => ({
-    year,
-    entries: achievements.filter(item => String(item.year).trim() === year),
-  }))
-  const unfiled = achievements.filter(item => !achievementYears.includes(String(item.year).trim()))
-
-  return (
-    <section className="section-container ach-section" id="achievements">
-      <div className="ach-inner">
-        {/* Header */}
-        <Motion.div
-          data-nav-heading className="section-heading"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-          viewport={{ once: false, amount: 0.15 }}
-        >
-          <p className="section-kicker">
-            {lang === 'EN' ? 'Recognition' : 'Penghargaan'}
-          </p>
-          <h2 className="section-title">
-            {lang === 'EN' ? (
-              <>Honors &amp; <span className="text-gradient-accent">Achievements.</span></>
-            ) : (
-              <><span className="text-gradient-accent">Achievement.</span></>
-            )}
-          </h2>
-          <p className="section-copy">
-            {lang === 'EN'
-              ? 'Certifications, awards, and recognitions earned along the journey.'
-              : 'Sertifikasi, penghargaan, dan pencapaian selama perjalanan belajar.'}
-          </p>
-        </Motion.div>
-
-        <div className="ach-folder-row">
-          {folders.map(({ year, entries }) => (
-            <YearFolder key={year} year={year} entries={entries} lang={lang} onSelect={setLightboxItem} />
-          ))}
-        </div>
-        {unfiled.length > 0 && (
-          <div className="ach-grid">
-            {unfiled.map(ach => <AchCard key={ach.id} ach={ach} onLightbox={setLightboxItem} />)}
-          </div>
-        )}
+  const dialog = useRef(null)
+  const primary = useRef(null)
+  const trigger = useRef(null)
+  const origin = useRef(null)
+  const open = stage !== 'closed'
+  useLayoutEffect(() => {
+    if (!open) return
+    const el = dialog.current
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    el.showModal()
+    return () => {
+      el.close()
+      document.body.style.overflow = previous
+      trigger.current?.focus({ preventScroll:true })
+    }
+  }, [open])
+  useLayoutEffect(() => {
+    if (open) primary.current?.focus({ preventScroll: true })
+    if (stage !== 'preview' || !origin.current) return
+    const from = origin.current
+    origin.current = null
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const folder = dialog.current.querySelector('.archive-motion')
+    const to = folder.getBoundingClientRect()
+    const animation = folder.animate([
+      { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` },
+      { transform: 'none' },
+    ], { duration: 440, easing: 'cubic-bezier(.22,1,.36,1)' })
+    return () => animation.cancel()
+  }, [stage, open])
+  function close() { setStage('closed'); setDetail(null); setYear(null) }
+  function back() {
+    if (stage === 'detail' && year) setStage('preview')
+    else close()
+    setDetail(null)
+  }
+  function viewDetail(item) {
+    if (!open) trigger.current = document.activeElement
+    setDetail(item)
+    setStage('detail')
+  }
+  const entries = data.filter(item => String(item.year).trim() === year)
+  const unfiled = data.filter(item => !achievementYears.includes(String(item.year).trim()))
+  const card = item => <Entry key={item.id} item={item} onDetail={viewDetail} english={english}/>
+  return <section className="section-container ach-section" id="achievements">
+    <div className="ach-inner" data-nav-content>
+      <div className="section-heading" data-nav-heading>
+        <p className="section-kicker">{english ? 'Recognition' : 'Penghargaan'}</p>
+        <h2 className="section-title">{english && 'Honors & '}<span className="text-gradient-accent">{english ? 'Achievements.' : 'Achievement.'}</span></h2>
+        <p className="section-copy">{english ? 'Certifications, awards, and recognitions earned along the journey.' : 'Sertifikasi, penghargaan, dan pencapaian selama perjalanan belajar.'}</p>
       </div>
-
-      {/* Lightbox */}
-      <AnimatePresence>
-        {lightboxItem && (
-          <Lightbox ach={lightboxItem} onClose={() => setLightboxItem(null)} />
-        )}
-      </AnimatePresence>
-    </section>
-  )
+      <div className="archive-grid">{achievementYears.map(value => <div key={value}
+        className="archive-slot" data-lifted={open && year === value}>
+        <CertificateFolder year={value} entries={data.filter(item => String(item.year).trim() === value)}
+          onOpenChange={() => {
+            const slot = dialog.current.closest('section').querySelectorAll('.archive-slot')[achievementYears.indexOf(value)]
+            trigger.current = slot.querySelector('.folder-stage')
+            origin.current = slot.querySelector('.folder-root').getBoundingClientRect()
+            setPage(0)
+            setYear(value)
+            setStage('preview')
+          }}/>
+      </div>)}</div>
+      {unfiled.length > 0 && <div className="archive-list">{unfiled.map(card)}</div>}
+    </div>
+    <dialog ref={dialog} className="archive-dialog" data-stage={stage} aria-label={detail?.title || 'Achievement ' + year}
+      onCancel={e => {e.preventDefault(); close()}} onClick={e => {if (e.target === dialog.current) close()}}>
+      <div className="archive-sheet">
+        <header>{stage !== 'preview' && <button ref={primary} onClick={back}><FiArrowLeft/>{english ? 'Back' : 'Kembali'}</button>}
+          <button ref={stage === 'preview' ? primary : undefined} className="archive-close" onClick={close} aria-label={english ? 'Close' : 'Tutup'}><FiX/></button></header>
+        {stage === 'preview' && <>
+          <div className="archive-motion">
+            <CertificateFolder year={year} entries={entries} page={page} open onOpenChange={close} onSelect={viewDetail}/>
+          </div>
+          {!entries.length && <p className="archive-note">{english ? 'No certificates in this folder.' : 'Belum ada sertifikat di folder ini.'}</p>}
+          {entries.length > FOLDER_CAPACITY && <nav className="archive-pages" aria-label={english ? 'Certificates' : 'Sertifikat'}>
+            <button disabled={page === 0} onClick={() => setPage(page - 1)} aria-label={english ? 'Previous' : 'Sebelumnya'}>‹</button>
+            <span>{page + 1} / {Math.ceil(entries.length / FOLDER_CAPACITY)}</span>
+            <button disabled={(page + 1) * FOLDER_CAPACITY >= entries.length} onClick={() => setPage(page + 1)} aria-label={english ? 'Next' : 'Berikutnya'}>›</button>
+          </nav>}
+        </>}
+        {stage === 'detail' && detail && <><h2>{detail.title}</h2>
+          {detail.imageUrl && <img className="archive-image" src={detail.imageUrl} alt={detail.title}/>}
+          <p>{[detail.issuer, detail.date || detail.year, detail.level].filter(Boolean).join(' · ')}</p>
+          {detail.description && <p>{detail.description}</p>}
+          {detail.credentialUrl && <a href={detail.credentialUrl} target="_blank" rel="noreferrer"><FiExternalLink/> {english ? 'View credential' : 'Lihat kredensial'}</a>}
+        </>}
+      </div>
+    </dialog>
+  </section>
 }
-
-export default Achievements

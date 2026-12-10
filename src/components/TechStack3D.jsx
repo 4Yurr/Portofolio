@@ -27,7 +27,7 @@ const KEYCAP_BOTTOM_Y = -0.15
 const KEYCAP_Y = KEYCAP_BOTTOM_Y + KEYCAP_HEIGHT / 2
 const KEYCAP_TOP_Y = KEYCAP_BOTTOM_Y + KEYCAP_HEIGHT + 0.01
 const DISPLAY_FONT =
-  'https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans@latest/latin-800-normal.woff'
+  'https://cdn.jsdelivr.net/fontsource/fonts/nunito@latest/latin-800-normal.woff'
 
 function createKeycapGeometry() {
   const geometry = new RoundedBoxGeometry(
@@ -303,7 +303,7 @@ function SceneText({ active }) {
         fontSize={0.15}
         fontWeight={800}
         letterSpacing={-0.03}
-        color={active.color}
+        color="#FFD08A"
         anchorX="left"
         anchorY="top"
       >
@@ -315,9 +315,9 @@ function SceneText({ active }) {
         fontSize={0.48}
         fontWeight={800}
         letterSpacing={-0.03}
-        color="#f8fafc"
+        color="#F3F4F6"
         strokeWidth={0.015}
-        strokeColor="#f8fafc"
+        strokeColor="#F3F4F6"
         anchorX="left"
         anchorY="top"
       >
@@ -331,7 +331,7 @@ function SceneText({ active }) {
         letterSpacing={-0.03}
         maxWidth={5.2}
         lineHeight={1.35}
-        color="#94a3b8"
+        color="#9CA3AF"
         anchorX="left"
         anchorY="top"
       >
@@ -353,10 +353,10 @@ function TechBoard({
   return (
     <group>
       <RoundedBox args={[5.6, 0.34, 4.6]} radius={0.22} smoothness={6} position={[0, -0.26, 0]}>
-        <meshStandardMaterial color="#0F172A" roughness={0.78} metalness={0.06} />
+        <meshStandardMaterial color="#1A1F24" roughness={0.78} metalness={0.06} />
       </RoundedBox>
       <RoundedBox args={[5.3, 0.08, 4.3]} radius={0.12} smoothness={6} position={[0, -0.05, 0]}>
-        <meshStandardMaterial color="#1E293B" roughness={0.82} metalness={0.05} />
+        <meshStandardMaterial color="#2B3138" roughness={0.82} metalness={0.05} />
       </RoundedBox>
 
       {TECHS.map((tech, index) => (
@@ -444,11 +444,11 @@ const TechStack3D = () => {
           style={{ touchAction: 'pan-y' }}
           onCreated={({ camera }) => camera.lookAt(0, -0.1, 0)}
         >
-          <ambientLight intensity={0.75} color="#cbd5e1" />
-          <directionalLight position={[5, 8, 5]} intensity={1.45} color="#f8fafc" />
-          <pointLight position={[-4.5, 3.2, 2.5]} color="#38bdf8" intensity={8} distance={14} />
-          <pointLight position={[4.5, 2.5, -3.5]} color="#818cf8" intensity={7} distance={14} />
-          <pointLight position={[0, 2.2, 4.5]} color="#f59e0b" intensity={2.2} distance={12} />
+          <ambientLight intensity={0.75} color="#C4C7CC" />
+          <directionalLight position={[5, 8, 5]} intensity={1.45} color="#F3F4F6" />
+          <pointLight position={[-4.5, 3.2, 2.5]} color="#FF8A00" intensity={8} distance={14} />
+          <pointLight position={[4.5, 2.5, -3.5]} color="#FF6B00" intensity={7} distance={14} />
+          <pointLight position={[0, 2.2, 4.5]} color="#FFD08A" intensity={2.2} distance={12} />
           <Environment preset="city" />
 
           <group position={[0.15, 0.1, 0]} rotation={[0.12, 0.58, -0.06]}>

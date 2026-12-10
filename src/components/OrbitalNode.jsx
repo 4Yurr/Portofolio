@@ -21,7 +21,7 @@ const NODES = [
     id: 'vision',
     label: 'AI',
     sublabel: 'Computer Vision',
-    accent: '#38bdf8',
+    accent: '#FF8A00',
     metrics: {
       ID: [
         ['Inti', 'OpenCV'],
@@ -43,7 +43,7 @@ const NODES = [
     id: 'embedded',
     label: 'IoT',
     sublabel: 'Embedded (ESP32)',
-    accent: '#7dd3fc',
+    accent: '#FFD08A',
     metrics: {
       ID: [
         ['Inti', 'ESP32'],
@@ -65,7 +65,7 @@ const NODES = [
     id: 'web',
     label: 'WEB',
     sublabel: 'Full-Stack',
-    accent: '#818cf8',
+    accent: '#FF6B00',
     metrics: {
       ID: [
         ['Inti', 'React + Laravel'],

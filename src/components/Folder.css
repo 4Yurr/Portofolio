@@ -13,8 +13,8 @@
 }
 
 .folder-root[data-theme='light'] {
-  --folder-ground: rgba(24, 22, 40, 0.16);
-  --folder-ground-soft: rgba(24, 22, 40, 0.1);
+  --folder-ground: rgba(26, 31, 36, 0.16);
+  --folder-ground-soft: rgba(26, 31, 36, 0.1);
   --folder-focus: #18181b;
 }
 

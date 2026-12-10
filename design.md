@@ -63,15 +63,14 @@ Aturan paket:
 
 | Peran | Keluarga | Ukuran dan bobot | Alasan |
 | --- | --- | --- | --- |
-| Display | Plus Jakarta Sans 800 | `clamp(2.4rem, 5vw, 4rem)`, tracking `-0.03em` | Geometris dan rapat, cocok untuk nama dan judul bagian yang harus langsung terbaca. |
-| Body dan UI | Plus Jakarta Sans 400/500/600, fallback Segoe UI | 0.95rem sampai 1.1rem, line-height 1.6 sampai 1.75 | Satu keluarga untuk isi dan kontrol menjaga ritme dan mengurangi beban unduh. |
-| Editorial | Georgia | Satu baris di intro saja | Kontras serif yang hangat di antara angka dan mesin, menandai sisi "craft". |
-| Telemetri | `ui-monospace`, SFMono, Menlo | Maksimal 0.75rem, huruf besar, tracking lebar | Hanya untuk label status, koordinat, dan progres yang benar-benar pendek. Tidak untuk judul atau paragraf. |
+| Display | Nunito 800 | `clamp(2.4rem, 5vw, 4rem)`, tracking `-0.03em` | Bobot tebal memperjelas judul bagian. |
+| Navigasi dan UI | Nunito 400/500/600, fallback system-ui | 0.95rem sampai 1.1rem, line-height 1.6 sampai 1.75 | Satu keluarga untuk isi dan kontrol menjaga ritme dan mengurangi beban unduh. |
+| Editorial | Lora 400 dan Italic 400 | Deskripsi profil dan karya, italic untuk sapaan dan keterangan intro | Kontras serif yang hangat di antara angka dan mesin, menandai sisi "craft". |
+| Telemetri | Nunito 700 | Sekitar 0.8rem, huruf besar, tracking lebar | Hanya untuk label status, koordinat, dan progres yang benar-benar pendek. Tidak untuk judul atau paragraf. |
 
 Aturan:
 
-- Maksimal dua keluarga ditambah satu mono. Tidak ada font keempat.
-- Monospace tidak dipakai untuk meniru terminal atau mengisi ruang kosong.
+- Nama Yuraddin memakai Nunito 900.
 - Label huruf besar dengan tracking lebar hanya untuk telemetri pendek, bukan untuk judul bagian.
 - Panjang baris isi dibatasi sekitar 65 karakter supaya enak dibaca di desktop lebar.
 
@@ -222,8 +221,8 @@ Ringkasan hal yang tidak boleh terjadi bersamaan:
 | Latar gelap navy | Membuat karya, teks, dan visual terbaca, sekaligus cocok dengan instrumen orbit yang sudah ada. |
 | Cyan sebagai aksen | Satu warna untuk aksi dan fokus, mudah dipindai di latar gelap. |
 | Indigo hanya di atmosfer | Menambah kedalaman tanpa bersaing dengan cyan sebagai warna aksi. |
-| Plus Jakarta Sans | Rapat dan tegas untuk judul, tetap nyaman untuk isi, sudah dipakai proyek. |
-| Georgia satu baris | Menandai sisi craft di intro tanpa menambah keluarga font ketiga untuk seluruh halaman. |
+| Nunito | Rapat dan tegas untuk judul, tetap nyaman untuk isi, sudah dipakai proyek. |
+| Lora | Menghubungkan deskripsi karya dengan aksen miring pada sapaan. |
 | Star chart sebagai motif | Menyatukan tema luar angkasa dengan narasi perjalanan karya, dan menggantikan dekorasi nebula generik. |
 | Cincin hanya di node orbital | Cincin itu menjelaskan jalur satelit, sedangkan grid latar hanya dekorasi tanpa tujuan. |
 | Glass maksimal dua elemen | Menjaga efek tetap istimewa dan tidak mengaburkan seluruh antarmuka. |

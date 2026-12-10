@@ -4,14 +4,14 @@ import Navigasi from './components/Navigasi'
 import IntroScreen from './components/IntroScreen'
 import Preloader from './components/Preloader'
 import Utama from './components/Utama'
-import TechStack3D from './components/TechStack3D'
+import TechStackConstellation from './components/TechStackConstellation'
 import Works from './components/Works'
 import Experience from './components/Experience'
 import Achievements from './components/Achievements'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import SwarmCursor from './components/SwarmCursor'
-import GhostFibers from './components/GhostFibers'
+import Galaxy from './components/Galaxy'
 import ScrollProgress from './components/ScrollProgress'
 import { PageTransitionOverlay } from './components/PageTransition'
 import { LangProvider } from './data/portfolioLang.jsx'
@@ -46,13 +46,12 @@ function PortfolioApp() {
       <SwarmCursor
         className="site-shell"
         count={400}
-        color="#b4a5cd"
-        accentColor="#dfd1fc"
+        color="#9CA3AF"
+        accentColor="#FFD08A"
         size={2.6}
         spread={90}
         swirl={0.6}
         clickEffect="burst"
-        hideCursor
       >
         <AnimatePresence mode="wait">
           {!isLoaded ? (
@@ -72,7 +71,7 @@ function PortfolioApp() {
               <IntroScreen />
               <Utama />
               <section className="section-container tech-section" id="tech-stack">
-                <TechStack3D />
+                <TechStackConstellation />
               </section>
               <Works />
               <Experience />
@@ -102,12 +101,15 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <GhostFibers
+      <Galaxy
         className="site-background"
         aria-hidden="true"
-        glowColor="#8b5cf6"
-        lineColor="#dfd1fc"
-        secondaryColor="#6f4ac5"
+        density={1}
+        glowIntensity={0.3}
+        flareIntensity={1}
+        starSpeed={0.5}
+        mouseRepulsion
+        clickWarp
       />
       <AnimatePresence mode="wait">
         {isAdminRoute ? (

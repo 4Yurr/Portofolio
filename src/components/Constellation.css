@@ -1,0 +1,30 @@
+.constellation { min-width:0 }
+.constellation .section-title { margin-bottom:1.6rem }
+.constellation .section-title span { color:var(--accent) }
+.sky-scroll,.sky-panel { border:1px solid #ffffff24; border-radius:12px; background:#ffffff06 }
+.sky-scroll { overflow-x:auto; scrollbar-color:#625448 transparent }
+.sky-map { position:relative; isolation:isolate; min-width:720px; height:clamp(450px,40vw,525px) }
+.sky-sectors { position:absolute; inset:0; display:grid; grid-template-columns:34% 30% 36%; pointer-events:none; font: .72rem/1.2 monospace; color:#b2b2b5; text-transform:uppercase; letter-spacing:.07em }
+.sky-sectors span { padding: .75rem 1rem }
+.sky-sectors span + span { border-left:1px dashed #ffffff13 }
+.sky-lines { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.sky-lines line { stroke:#95959b; opacity:.2; transition:stroke .3s,opacity .3s }
+.sky-lines line.lit { stroke:#f97316; opacity:1; stroke-width:1.6; filter:url(#sky-glow) }
+.sky-node { position:absolute; translate:-50% -50%; width:44px; height:44px; display:grid; place-items:center; border:1px solid #777; border-radius:50%; background:#17171b; color:#fff; cursor:pointer; transition:transform .3s,border-color .3s,background .3s }
+.sky-node svg { width:21px; height:21px }
+.sky-node span { position:absolute; top:calc(100% + 3px); white-space:nowrap; padding:0 .25em; background:#101014; font:600 .76rem/1.4 var(--font-primary) }
+.sky-node[data-state=active] { transform:scale(1.15); border-color:#f97316; box-shadow:0 0 14px #f9731633; z-index:1 }
+.sky-node[data-state=neighbor] { border-color:#c28351 }
+.sky-node[data-state=dim] { border-color:#444; color:#aaa; background:#101014 }
+.sky-panel { display:flex; gap:1.1rem; align-items:flex-start; padding:clamp(1rem,3vw,2rem); margin-top:.9rem; text-align:left }
+.sky-emblem { flex:none; width:2rem; height:2rem; color:var(--accent) }
+.sky-panel h3 { font-size:1.4rem; font-weight:750 }
+.sky-panel small { display:inline-block; font: .72rem monospace; border:1px solid #555; padding:.25em .6em; vertical-align:middle; border-radius:4px }
+.sky-panel p { color:#c6c6ca; margin:.35rem 0 1rem }
+.sky-panel h4 { font: .78rem monospace; margin-bottom:.4rem }
+.sky-links { display:flex; flex-wrap:wrap; gap:.4rem }
+.sky-links button { padding:.35rem .8rem; border:1px solid #545458; border-radius:2rem; cursor:pointer; font-size:.85rem }
+.sky-links button:hover { border-color:var(--accent) }
+.constellation button:focus-visible { outline:2px solid #ffb675; outline-offset:3px }
+@media(prefers-reduced-motion:reduce) { .sky-node,.sky-lines line { transition:none } }
+
