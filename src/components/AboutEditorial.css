@@ -149,7 +149,7 @@
   outline: 2px solid #ffbc76;
   outline-offset: 3px;
 }
-.ae-dock-actions a:active { border-color: #ffc589; }
+.ae-dock-actions a:active { border-color: #ffc589; scale: .92; }
 .ae-dock-tooltip {
   position: absolute;
   top: 50%;
@@ -222,9 +222,9 @@
 
 @media (prefers-reduced-motion:no-preference) {
   .ae-home[data-entered="false"] .ae-stage h1 span, .ae-home[data-entered="false"] .ae-portrait { opacity: 0; }
-  .ae-home[data-entered="true"] .ae-stage h1 span { animation: ae-type-in .65s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(.12s + var(--i) * 45ms); }
-  .ae-home[data-entered="true"] .ae-portrait { animation: ae-portrait-in 1s .18s both; }
-  .ae-home[data-entered="true"] .ae-stage::after { content: ''; position: absolute; inset: 0; background: #30251a; pointer-events: none; animation: ae-ink-in .68s both; }
+  .ae-home[data-entered="true"] .ae-stage h1 span { animation: ae-type-in 1.5s cubic-bezier(.35,.05,.25,1) backwards; animation-delay: calc(.22s + var(--i) * 95ms); }
+  .ae-home[data-entered="true"] .ae-portrait { animation: ae-portrait-in 2s cubic-bezier(.35,.05,.25,1) .3s backwards; }
+  .ae-home[data-entered="true"] .ae-stage::after { content: ''; position: absolute; inset: 0; background: #30251a; pointer-events: none; animation: ae-ink-in 1.6s cubic-bezier(.35,.05,.25,1) both; }
 }
 @keyframes ae-type-in { from { clip-path: inset(100% 0 0); transform: translateY(.22em); } to { clip-path: inset(-5%); } }
 @keyframes ae-portrait-in { from { opacity: 0; transform: translateY(10%); clip-path: inset(0 0 100%); } to { opacity: 1; clip-path: inset(0); } }

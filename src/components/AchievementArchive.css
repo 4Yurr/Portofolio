@@ -7,16 +7,26 @@
 .archive-motion .folder-root { display:block; zoom:1.45 }
 .archive-note,.archive-pages { text-align:center; margin:1rem auto 0 }
 .archive-pages { display:flex; align-items:center; justify-content:center; gap:1rem }
-.archive-pages button { padding:.25rem .75rem; cursor:pointer }
+.archive-pages button { padding:.25rem .75rem; cursor:pointer; transition:transform .14s ease }
+.archive-pages button:not(:disabled):active { transform:scale(.92) }
 .archive-pages button:disabled { opacity:.4 }
 @media(max-width:600px) { .archive-slot .folder-root { zoom:.62 } .archive-motion .folder-root { zoom:1 } }
 #achievements button:focus-visible,#achievements a:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
 dialog.archive-dialog { position:fixed; inset:0; margin:auto; padding:0; width:min(50rem,92vw); max-height:85dvh; border:1px solid #ffffff35; border-radius:14px; background:#111115; color:#f3f3f4; overflow:auto; overscroll-behavior:contain; text-align:left }
 dialog.archive-dialog[data-stage=preview] { width:min(28rem,84vw,100dvh); max-height:none; max-width:none; overflow:visible; border:0; border-radius:0; background:transparent; box-shadow:none }
-.archive-dialog[data-stage=preview]::backdrop { background:transparent; backdrop-filter:none }
 .archive-dialog[data-stage=preview] .archive-sheet { position:relative; padding:0 }
 .archive-dialog[data-stage=preview] header { position:absolute; bottom:100%; right:0; z-index:4 }
-.archive-dialog::backdrop { background:#060609bf; backdrop-filter:blur(4px) }
+.archive-dialog::backdrop { background-color:#070b141f; backdrop-filter:blur(14px); transition:backdrop-filter 240ms ease-out,background-color 240ms ease-out }
+.archive-dialog[data-closing=closed]::backdrop { background-color:transparent; backdrop-filter:blur(0) }
+.archive-dialog[data-closing] .archive-sheet { pointer-events:none }
+.archive-dialog[data-stage=preview] :is(header,.archive-pages,.archive-note) { transition:opacity .16s ease }
+.archive-dialog[data-stage=preview][data-closing] :is(header,.archive-pages,.archive-note) { opacity:0 }
+@starting-style {
+  .archive-dialog[open]::backdrop { background-color:transparent; backdrop-filter:blur(0) }
+}
+@media(prefers-reduced-motion:reduce) {
+  .archive-dialog::backdrop,.archive-dialog[data-stage=preview] :is(header,.archive-pages,.archive-note) { transition:none }
+}
 .archive-sheet { padding:clamp(1rem,3vw,2rem) }
 .archive-sheet header { display:flex; align-items:center; margin-bottom:1rem }
 .archive-sheet header button,.archive-entry a { display:inline-flex; align-items:center; gap:.5rem; min-height:40px; padding:.35rem .6rem; cursor:pointer }

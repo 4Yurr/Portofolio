@@ -5,6 +5,14 @@ import { useLang } from '../data/portfolioLang'
 import Folder, { FOLDER_CAPACITY } from './Folder'
 import './AchievementArchive.css'
 
+const archiveEase = 'cubic-bezier(.22,1,.36,1)'
+const archiveOpenDuration = 720
+const archiveCloseDuration = 660
+
+function folderTransform(from, to) {
+  return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`
+}
+
 function CertificateFolder({ year, entries, page = 0, open = false, onOpenChange, onSelect }) {
   const papers = entries.slice(page * FOLDER_CAPACITY, (page + 1) * FOLDER_CAPACITY)
     .map(entry => ({ ...entry, image: entry.imageUrl }))
@@ -34,6 +42,7 @@ export default function Achievements() {
   const primary = useRef(null)
   const trigger = useRef(null)
   const origin = useRef(null)
+  const animation = useRef(null)
   const open = stage !== 'closed'
   useLayoutEffect(() => {
     if (!open) return
@@ -43,31 +52,82 @@ export default function Achievements() {
     el.showModal()
     return () => {
       el.close()
+      delete el.dataset.closing
       document.body.style.overflow = previous
       trigger.current?.focus({ preventScroll:true })
     }
   }, [open])
   useLayoutEffect(() => {
-    if (open) primary.current?.focus({ preventScroll: true })
-    if (stage !== 'preview' || !origin.current) return
+    if (!open) return
+    const el = dialog.current
+    delete el.dataset.closing
+    primary.current?.focus({ preventScroll: true })
+
     const from = origin.current
     origin.current = null
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const folder = dialog.current.querySelector('.archive-motion')
-    const to = folder.getBoundingClientRect()
-    const animation = folder.animate([
-      { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` },
-      { transform: 'none' },
-    ], { duration: 440, easing: 'cubic-bezier(.22,1,.36,1)' })
-    return () => animation.cancel()
+
+    if (stage === 'preview' && from) {
+      const folder = el.querySelector('.archive-motion')
+      const to = folder.getBoundingClientRect()
+      animation.current = folder.animate([
+        { transform: folderTransform(from, to) },
+        { transform: 'none' },
+      ], { duration: archiveOpenDuration, easing: archiveEase })
+    } else {
+      animation.current = el.animate([
+        { opacity: 0, transform: 'translateY(8px) scale(.985)' },
+        { opacity: 1, transform: 'none' },
+      ], { duration: archiveOpenDuration, easing: archiveEase })
+    }
+    return () => {
+      animation.current?.cancel()
+      animation.current = null
+    }
   }, [stage, open])
-  function close() { setStage('closed'); setDetail(null); setYear(null) }
-  function back() {
-    if (stage === 'detail' && year) setStage('preview')
-    else close()
+
+  async function leave(nextStage) {
+    const el = dialog.current
+    if (!el.open || el.hasAttribute('data-closing')) return
+    el.dataset.closing = nextStage
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const folder = stage === 'preview' ? el.querySelector('.archive-motion') : null
+      const source = folder && trigger.current?.closest('.folder-root')?.getBoundingClientRect()
+      const current = folder?.getBoundingClientRect()
+      const { opacity, transform } = getComputedStyle(el)
+      animation.current?.cancel()
+
+      if (source?.width && current.width) {
+        const position = folder.getBoundingClientRect()
+        const start = folderTransform(current, position)
+        animation.current = folder.animate([
+          { transform: start },
+          { transform: start, offset: 0.19 },
+          { transform: folderTransform(source, position) },
+        ], { duration: archiveCloseDuration, easing: archiveEase, fill: 'forwards' })
+      } else {
+        animation.current = el.animate([
+          { opacity, transform },
+          { opacity: 0, transform: 'translateY(6px) scale(.985)' },
+        ], { duration: archiveCloseDuration, easing: archiveEase, fill: 'forwards' })
+      }
+
+      try {
+        await animation.current.finished
+      } catch {
+        if (!el.isConnected) return
+      }
+    }
+
+    setStage(nextStage)
     setDetail(null)
+    if (nextStage === 'closed') setYear(null)
   }
+  const close = () => leave('closed')
+  const back = () => leave(year ? 'preview' : 'closed')
   function viewDetail(item) {
+    if (dialog.current.hasAttribute('data-closing')) return
     if (!open) trigger.current = document.activeElement
     setDetail(item)
     setStage('detail')

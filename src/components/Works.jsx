@@ -49,17 +49,14 @@ const EmptyState = ({ lang }) => (
 )
 
 // ─── Project card ─────────────────────────────────────────────────────────────
-const ProjectCard = ({ work, index, onClick }) => {
+const ProjectCard = ({ work, onClick }) => {
   const { title, year, description, imageUrl, techStack = [], liveUrl, repoUrl } = work
 
   return (
     <Motion.article
       className="work-card works-timeline-card"
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: false, amount: 0.15 }}
-      transition={{ duration: 0.5, ease: 'easeOut', delay: Math.min(index, 6) * 0.05 }}
       whileHover={{ y: -4, transition: { type: 'spring', stiffness: 300, damping: 24 } }}
+      whileTap={{ scale: 0.98, transition: { duration: 0.12 } }}
       onClick={() => onClick(work)}
       tabIndex={0}
       onKeyDown={(e) => {
@@ -269,14 +266,8 @@ const Works = () => {
 
   return (
     <section className="section-container works-section" id="works">
-      <div className="works-inner">
-        <Motion.div
-          data-nav-heading className="section-heading"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-          viewport={{ once: false, amount: 0.15 }}
-        >
+      <div className="works-inner" data-nav-content>
+        <div data-nav-heading className="section-heading">
           <p className="section-kicker">
             {lang === 'EN' ? 'Portfolio' : 'Portofolio'}
           </p>
@@ -287,7 +278,7 @@ const Works = () => {
               <>Karya <span className="text-gradient-accent">Pilihan.</span></>
             )}
           </h2>
-        </Motion.div>
+        </div>
         {loading ? (
           <div className="works-loading">
             {[1, 2, 3].map((i) => (
@@ -323,32 +314,19 @@ const Works = () => {
               aria-label={lang === 'EN' ? 'Project timeline' : 'Linimasa proyek'}
             >
               <div className="works-timeline-track">
-                <Motion.div
-                  className="works-timeline-line"
-                  initial={{ scaleX: 0 }}
-                  whileInView={{ scaleX: 1 }}
-                  viewport={{ once: false, amount: 0.15 }}
-                  transition={{ duration: 0.8, ease: 'easeOut' }}
-                  aria-hidden="true"
-                />
+                <div className="works-timeline-line" aria-hidden="true" />
                 {works.map((work, index) => (
                   <div
                     key={work.id}
                     className={`works-timeline-item ${index % 2 === 0 ? 'is-top' : 'is-bottom'}`}
                   >
                     <div className="works-card-slot">
-                      <ProjectCard work={work} index={index} onClick={setSelectedWork} />
+                      <ProjectCard work={work} onClick={setSelectedWork} />
                     </div>
-                    <Motion.div
-                      className="works-timeline-node"
-                      initial={{ opacity: 0, scale: 0.6 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: false, amount: 0.15 }}
-                      transition={{ duration: 0.35, ease: 'easeOut', delay: Math.min(index, 6) * 0.05 }}
-                    >
+                    <div className="works-timeline-node">
                       <span className="works-year-label">{work.year || 'TBA'}</span>
                       <span className="works-node-dot" />
-                    </Motion.div>
+                    </div>
                   </div>
                 ))}
               </div>

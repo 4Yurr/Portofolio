@@ -1,25 +1,22 @@
-/**
- * portfolioLang.jsx
- * React JSX LangProvider — polls html[lang] to stay in sync with Navigasi's switcher.
- */
-
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState } from 'react'
 
 export const LangContext = createContext('ID')
 export const useLang = () => useContext(LangContext)
 
+const readLang = () => (document.documentElement.lang === 'en' ? 'EN' : 'ID')
+
 export const LangProvider = ({ children }) => {
-  const [lang, setLang] = useState(() =>
-    document.documentElement.lang === 'en' ? 'EN' : 'ID'
-  )
+  const [lang, setLang] = useState(readLang)
 
   useEffect(() => {
-    // Poll the html[lang] attribute so we stay in sync with Navigasi's lang switcher
-    const interval = setInterval(() => {
-      const current = document.documentElement.lang === 'en' ? 'EN' : 'ID'
-      setLang((prev) => (prev !== current ? current : prev))
-    }, 300)
-    return () => clearInterval(interval)
+    const sync = () => setLang((prev) => {
+      const next = readLang()
+      return prev !== next ? next : prev
+    })
+    const observer = new MutationObserver(sync)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
+    return () => observer.disconnect()
   }, [])
 
   return <LangContext.Provider value={lang}>{children}</LangContext.Provider>

@@ -41,6 +41,22 @@ function AdminShell() {
 function PortfolioApp() {
   const [isLoaded, setIsLoaded] = useState(false)
 
+  // Always return to Home on full page refresh instead of restoring prior scroll/hash.
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual'
+    }
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [])
+
+  useEffect(() => {
+    if (!isLoaded) return
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [isLoaded])
+
   return (
     <LangProvider>
       <SwarmCursor
@@ -60,13 +76,7 @@ function PortfolioApp() {
               onComplete={() => setIsLoaded(true)}
             />
           ) : (
-            <Motion.main
-              key="portfolio"
-              className="site-main"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <main key="portfolio" className="site-main">
               <Navigasi />
               <Utama />
               <AboutMe />
@@ -78,11 +88,11 @@ function PortfolioApp() {
               <Achievements />
               <Contact />
               <Footer />
-            </Motion.main>
+              <PageTransitionOverlay />
+            </main>
           )}
         </AnimatePresence>
         {isLoaded && <ScrollProgress />}
-        {isLoaded && <PageTransitionOverlay />}
       </SwarmCursor>
     </LangProvider>
   )

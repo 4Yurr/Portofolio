@@ -31,13 +31,7 @@ const ExperienceCard = ({ experience, index }) => {
   const dateLabel = year || period || 'TBA'
 
   return (
-    <Motion.article
-      className={`exp-timeline-item ${index % 2 === 0 ? 'is-top' : 'is-bottom'}`}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: false, amount: 0.15 }}
-      transition={{ duration: 0.5, ease: 'easeOut', delay: Math.min(index, 6) * 0.05 }}
-    >
+    <article className={`exp-timeline-item ${index % 2 === 0 ? 'is-top' : 'is-bottom'}`}>
       <div className="exp-card-slot">
         <div className="exp-card">
           <div className="exp-card-content">
@@ -68,7 +62,7 @@ const ExperienceCard = ({ experience, index }) => {
         <span className="exp-year-label">{dateLabel}</span>
         <span className="exp-timeline-dot" />
       </div>
-    </Motion.article>
+    </article>
   )
 }
 
@@ -142,14 +136,8 @@ const Experience = () => {
 
   return (
     <section className="section-container exp-section" id="experience">
-      <div className="exp-inner">
-        <Motion.div
-          data-nav-heading className="section-heading"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-          viewport={{ once: false, amount: 0.15 }}
-        >
+      <div className="exp-inner" data-nav-content>
+        <div data-nav-heading className="section-heading">
           <p className="section-kicker">
             {lang === 'EN' ? 'Journey' : 'Perjalanan'}
           </p>
@@ -160,7 +148,7 @@ const Experience = () => {
               <>Organisasi &amp; <span className="text-gradient-accent">Pengalaman.</span></>
             )}
           </h2>
-        </Motion.div>
+        </div>
         {loading ? (
           <div className="exp-skeleton-wrap">
             {[1, 2, 3].map((item) => <div key={item} className="exp-skeleton" />)}
@@ -198,14 +186,7 @@ const Experience = () => {
               aria-label={lang === 'EN' ? 'Experience timeline' : 'Linimasa pengalaman'}
             >
               <div className="exp-timeline-track">
-                <Motion.div
-                  className="exp-timeline-line"
-                  initial={{ scaleX: 0 }}
-                  whileInView={{ scaleX: 1 }}
-                  viewport={{ once: false, amount: 0.15 }}
-                  transition={{ duration: 0.8, ease: 'easeOut' }}
-                  aria-hidden="true"
-                />
+                <div className="exp-timeline-line" aria-hidden="true" />
                 {experiences.map((experience, index) => (
                   <ExperienceCard
                     key={experience.id}

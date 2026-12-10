@@ -1,7 +1,7 @@
 import { createElement, useId } from 'react'
 import { motion as Motion } from 'framer-motion'
 import { FiDownload, FiGithub, FiLinkedin, FiMail, FiMapPin } from 'react-icons/fi'
-import { navigateToSection } from './PageTransition'
+import { navigateToSection } from './sectionNavigation'
 
 const curve = 'M24 10 C190 54 190 190 24 234'
 const stops = [14, 38, 62, 86]

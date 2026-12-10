@@ -1,15 +1,18 @@
 import { createElement, useState } from 'react'
+import { motion as Motion } from 'framer-motion'
 import { useLang } from '../data/portfolioLang'
 import { nodes, edges } from './tech-stack/constellation'
 import './Constellation.css'
 
 const lookup = new Map(nodes.map(node => [node.name, node]))
+const panelEase = [0.4, 0, 0.2, 1]
 
 export default function TechStackConstellation() {
   const english = useLang() === 'EN'
   const [selected, select] = useState('React')
   const [hover, setHover] = useState(null)
   const [focus, setFocus] = useState(null)
+  const [pulseKey, setPulseKey] = useState(0)
   const active = hover || focus || selected
   const node = lookup.get(active)
   const neighbors = edges.filter(edge => edge.includes(active)).map(([a, b]) => a === active ? b : a)
@@ -17,6 +20,7 @@ export default function TechStackConstellation() {
     select(name)
     setHover(null)
     setFocus(null)
+    setPulseKey(key => key + 1)
   }
   return <div className="constellation" data-nav-content>
     <h2 data-nav-heading className="section-title">Tech <span>Stack</span></h2>
@@ -36,11 +40,27 @@ export default function TechStackConstellation() {
       </div>
     </div>
     <div className="sky-panel">
-      <node.Icon className="sky-emblem" aria-hidden="true"/>
-      <div><h3>{active} <small>{!english && node.category === 'Tools' ? 'Alat' : node.category}</small></h3>
-        <p>{english ? node.en : node.id}</p>
+      <Motion.span
+        key={`${active}-${pulseKey}`}
+        className="sky-emblem-wrap"
+        initial={{ opacity: 0.35, scale: 0.78, rotate: -12 }}
+        animate={{ opacity: 1, scale: 1, rotate: 0 }}
+        transition={{ duration: 0.78, ease: panelEase }}
+      >
+        <node.Icon className="sky-emblem" aria-hidden="true"/>
+      </Motion.span>
+      <div>
+        <Motion.div
+          key={active}
+          initial={{ opacity: 0, x: 10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.7, ease: panelEase }}
+        >
+          <h3>{active} <small>{!english && node.category === 'Tools' ? 'Alat' : node.category}</small></h3>
+          <p>{english ? node.en : node.id}</p>
+        </Motion.div>
         <h4>{english ? 'Connected ecosystem' : 'Ekosistem terhubung'}</h4>
-        <div className="sky-links" tabIndex={-1}>{neighbors.map(name => <button key={name} onClick={e => {pin(name); e.currentTarget.parentElement.focus()}}>{name}</button>)}</div>
+        <div className="sky-links" tabIndex={-1}>{neighbors.map(name => <button key={name} type="button" onClick={e => {pin(name); e.currentTarget.parentElement.focus()}}>{name}</button>)}</div>
       </div>
     </div>
   </div>

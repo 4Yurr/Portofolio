@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { navigateToSection, scrollToSection } from './PageTransition'
+import { motion as Motion } from 'framer-motion'
+import { navigateToSection } from './sectionNavigation'
 
 const navItems = [
   { target: 'home', labelEn: 'Home', labelId: 'Home' },
@@ -10,6 +11,8 @@ const navItems = [
   { target: 'achievements', labelEn: 'Achievement', labelId: 'Achievement' },
   { target: 'contact', labelEn: 'Contact', labelId: 'Kontak' },
 ]
+
+const pillSpring = { duration: 0.7, ease: [0.4, 0, 0.2, 1] }
 
 const Navigasi = () => {
   const [active, setActive] = useState('home')
@@ -28,9 +31,7 @@ const Navigasi = () => {
   }, [menuOpen])
 
   useEffect(() => {
-    const hash = window.location.hash.replace('#', '')
-    if (hash) scrollToSection(hash)
-    setActive(navItems.some((item) => item.target === hash) ? hash : 'home')
+    setActive('home')
 
     const sections = navItems.map(item => document.getElementById(item.target)).filter(Boolean)
     const navbar = document.querySelector('.navbar')
@@ -61,55 +62,72 @@ const Navigasi = () => {
   }
 
   const handleNavClick = (event, target) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     setActive(target)
     setMenuOpen(false)
-    navigateToSection(target, { focus: menuOpen })
+    navigateToSection(target, { focus: menuOpen || event.detail === 0 })
   }
 
   return (
     <nav className="navbar" aria-label="Navigasi utama">
-      <a
+      <Motion.a
         href="#home"
         className="nav-logo"
         translate="no"
+        whileTap={{ scale: 0.94 }}
         onClick={(e) => handleNavClick(e, 'home')}
       >
         YURR<span>.</span>
-      </a>
+      </Motion.a>
 
       <ul
         id="primary-navigation"
         className={`nav-menu notranslate${menuOpen ? ' is-open' : ''}`}
         translate="no"
       >
-        {navItems.map((item) => (
-          <li key={item.target}>
-            <a
-              href={`#${item.target}`}
-              className={active === item.target ? 'nav-active' : ''}
-              aria-current={active === item.target ? 'location' : undefined}
-              onClick={(e) => handleNavClick(e, item.target)}
-            >
-              {lang === 'EN' ? item.labelEn : item.labelId}
-            </a>
-          </li>
-        ))}
+        {navItems.map((item, index) => {
+          const isActive = active === item.target
+          return (
+            <li key={item.target} style={{ '--nav-i': index }}>
+              <Motion.a
+                href={`#${item.target}`}
+                className={isActive ? 'nav-active' : ''}
+                aria-current={isActive ? 'location' : undefined}
+                whileTap={{ scale: 0.94 }}
+                onClick={(e) => handleNavClick(e, item.target)}
+              >
+                {isActive && (
+                  <Motion.span
+                    layoutId="nav-active-pill"
+                    className="nav-active-pill"
+                    transition={pillSpring}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="nav-link-text">
+                  {lang === 'EN' ? item.labelEn : item.labelId}
+                </span>
+              </Motion.a>
+            </li>
+          )
+        })}
       </ul>
 
-      <button
+      <Motion.button
         type="button"
         className="lang-switcher notranslate"
         onClick={toggleLanguage}
         translate="no"
         aria-label="Ganti bahasa"
+        whileTap={{ scale: 0.93 }}
       >
         <span className={lang === 'ID' ? 'active-lang' : ''}>ID</span>
         <span className="lang-divider">/</span>
         <span className={lang === 'EN' ? 'active-lang' : ''}>EN</span>
-      </button>
+      </Motion.button>
 
-      <button
+      <Motion.button
         type="button"
         className={`nav-toggle${menuOpen ? ' is-open' : ''}`}
         onClick={() => setMenuOpen((open) => !open)}
@@ -120,10 +138,11 @@ const Navigasi = () => {
             ? lang === 'EN' ? 'Close menu' : 'Tutup menu'
             : lang === 'EN' ? 'Open menu' : 'Buka menu'
         }
+        whileTap={{ scale: 0.92 }}
       >
         <span className="nav-toggle-bar" aria-hidden="true" />
         <span className="nav-toggle-bar" aria-hidden="true" />
-      </button>
+      </Motion.button>
     </nav>
   )
 }

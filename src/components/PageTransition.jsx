@@ -1,112 +1,179 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion as Motion } from 'framer-motion'
+import { useLang } from '../data/portfolioLang'
+import { scrollToSection, TRANSITION_EVENT } from './sectionNavigation'
+import { animateSection, SECTION_META } from './sectionMotion'
 
-const TRANSITION_EVENT = 'yurr:section-transition'
+const EASE = [0.42, 0, 0.2, 1]
 
-export function scrollToSection(id, { focus = false } = {}) {
-  const section = document.getElementById(id)
-  if (!section) return
-
-  document.querySelector('section[data-nav-selected]')?.removeAttribute('data-nav-selected')
-  section.setAttribute('data-nav-selected', '')
-  const content = section.querySelector('[data-nav-content]') ?? section.firstElementChild ?? section
-  const navbarBottom = document.querySelector('.navbar')?.getBoundingClientRect().bottom ?? 0
-  if (window.location.hash !== `#${id}`) {
-    window.history.replaceState(null, '', `#${id}`)
-  }
-  if (focus) {
-    const heading = section.querySelector('h1, h2') ?? section
-    heading.tabIndex = -1
-    heading.focus({ preventScroll: true })
-  }
-  const landingDelta = () => {
-    const bounds = content.getBoundingClientRect()
-    const gap = Math.max(20, (window.innerHeight - navbarBottom - bounds.height) / 2)
-    return Math.max(section.getBoundingClientRect().top, bounds.top - navbarBottom - gap)
-  }
-  const top = window.scrollY + landingDelta()
-  window.scrollTo({ top: id === 'home' ? 0 : top, behavior: 'instant' })
-  if (id === 'home') return
-  const landedAt = window.scrollY
-  requestAnimationFrame(() => {
-    if (window.scrollY !== landedAt || window.location.hash !== `#${id}`) return
-    const delta = landingDelta()
-    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' })
-  })
-}
-
-/**
- * Dispatch a smooth enter/exit transition before scrolling to a section id.
- */
-export function navigateToSection(targetId, { focus = false } = {}) {
-  const id = String(targetId || '').replace(/^#/, '')
-  if (!id) return
-
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
-  if (reducedMotion) {
-    scrollToSection(id, { focus })
-    return
-  }
-
-  window.dispatchEvent(new CustomEvent(TRANSITION_EVENT, { detail: { id, focus } }))
-}
-
-/**
- * Full-viewport aurora veil that plays an exit-then-enter wipe when switching sections.
- */
 export function PageTransitionOverlay() {
-  const [phase, setPhase] = useState('idle') // 'idle' | 'exiting' | 'entering'
-  const timersRef = useRef([])
+  const lang = useLang()
+  const langRef = useRef(lang)
+  const [transition, setTransition] = useState(null)
 
   useEffect(() => {
-    const clearTimers = () => {
-      timersRef.current.forEach((t) => window.clearTimeout(t))
-      timersRef.current = []
+    langRef.current = lang
+  }, [lang])
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const contents = document.querySelectorAll('.site-main > section > [data-nav-content]')
+    const running = new Map()
+    const visible = new Set()
+    let navigating = false
+    let jumpTimer
+    let pauseTimer
+    let endTimer
+    let lastScrollY = window.scrollY
+    let direction = 1
+    let homeMounted = false
+
+    const trackScrollDirection = () => {
+      const scrollY = window.scrollY
+      if (scrollY !== lastScrollY) direction = scrollY < lastScrollY ? -1 : 1
+      lastScrollY = scrollY
     }
+
+    const cancelSection = (section) => {
+      if (!section) return
+      running.get(section)?.forEach((anim) => anim.cancel())
+      running.delete(section)
+    }
+
+    const playSection = (section, mode, dir, baseDelay = 0) => {
+      if (!section || motionPreference.matches) return
+      cancelSection(section)
+      const anims = animateSection(section, { mode, direction: dir, baseDelay })
+      if (anims.length) running.set(section, anims)
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const section = entry.target.parentElement
+        if (!section) continue
+
+        if (!entry.isIntersecting) {
+          visible.delete(section)
+          if (!navigating) cancelSection(section)
+          continue
+        }
+
+        const alreadyVisible = visible.has(section)
+        visible.add(section)
+
+        // Initial page load at #home uses Utama's mount entrance.
+        if (section.id === 'home' && !homeMounted) {
+          homeMounted = true
+          continue
+        }
+
+        if (alreadyVisible || navigating || motionPreference.matches) continue
+        playSection(section, 'scroll', direction)
+      }
+    }, { rootMargin: '0px 0px -4% 0px' })
+
+    contents.forEach((content) => observer.observe(content))
 
     const handleTransition = (event) => {
-      const targetId = event.detail?.id
-      if (!targetId) return
+      const { id, focus } = event.detail
+      const section = document.getElementById(id)
+      if (!section) return
 
-      clearTimers()
-      setPhase('exiting')
+      window.clearTimeout(jumpTimer)
+      window.clearTimeout(pauseTimer)
+      window.clearTimeout(endTimer)
 
-      const midTimer = window.setTimeout(() => {
-        scrollToSection(targetId, { focus: event.detail.focus })
-        setPhase('entering')
-      }, 220)
+      const rect = section.getBoundingClientRect()
+      const sameSection = Math.abs(rect.top) < 140
+      const up = rect.top < 0
+      const meta = SECTION_META[id]
+      const isEn = langRef.current === 'EN'
+      const label = meta ? (isEn ? meta.labelEn : meta.labelId) : id
+      const code = meta?.code ?? ''
 
-      const endTimer = window.setTimeout(() => {
-        setPhase('idle')
-      }, 540)
+      navigating = true
+      homeMounted = true
+      setTransition({ phase: 'cover', up, sameSection, id, code, label })
 
-      timersRef.current.push(midTimer, endTimer)
+      jumpTimer = window.setTimeout(() => {
+        scrollToSection(id, { focus })
+        lastScrollY = window.scrollY
+        visible.clear()
+        visible.add(section)
+        // Stage tap animation while the veil is still fully closed so elements never flash before animating.
+        playSection(section, 'tap', up ? -1 : 1, 340)
+
+        pauseTimer = window.setTimeout(() => {
+          setTransition((prev) => (prev ? { ...prev, phase: 'reveal' } : null))
+        }, 140)
+      }, 660)
+
+      endTimer = window.setTimeout(() => {
+        navigating = false
+        setTransition(null)
+      }, 1700)
     }
 
+    const stopAll = () => running.forEach((_, section) => cancelSection(section))
+
+    motionPreference.addEventListener('change', stopAll)
+    window.addEventListener('scroll', trackScrollDirection, { passive: true })
     window.addEventListener(TRANSITION_EVENT, handleTransition)
     return () => {
-      clearTimers()
+      window.clearTimeout(jumpTimer)
+      window.clearTimeout(pauseTimer)
+      window.clearTimeout(endTimer)
+      observer.disconnect()
+      stopAll()
+      motionPreference.removeEventListener('change', stopAll)
+      window.removeEventListener('scroll', trackScrollDirection)
       window.removeEventListener(TRANSITION_EVENT, handleTransition)
     }
   }, [])
 
+  const coverEdge = transition?.sameSection
+    ? 'inset(0 100% 0 0)'
+    : transition?.up
+      ? 'inset(100% 0 0 0)'
+      : 'inset(0 0 100% 0)'
+  const revealEdge = transition?.sameSection
+    ? 'inset(0 0 0 100%)'
+    : transition?.up
+      ? 'inset(0 0 100% 0)'
+      : 'inset(100% 0 0 0)'
+  const covering = transition?.phase === 'cover'
+
   return (
     <AnimatePresence>
-      {phase !== 'idle' && (
+      {transition && (
         <Motion.div
           key="page-transition-veil"
           className="page-transition-veil"
-          initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
+          initial={{ opacity: 0, clipPath: coverEdge }}
           animate={
-            phase === 'exiting'
+            covering
               ? { opacity: 1, clipPath: 'inset(0 0 0% 0)' }
-              : { opacity: 0, clipPath: 'inset(100% 0 0 0)' }
+              : { opacity: 0, clipPath: revealEdge }
           }
           exit={{ opacity: 0 }}
-          transition={{ duration: phase === 'exiting' ? 0.22 : 0.32, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: covering ? 0.65 : 0.85, ease: EASE }}
           aria-hidden="true"
         >
           <div className="page-transition-line" />
+          <Motion.div
+            className="page-transition-readout"
+            initial={{ opacity: 0, y: transition.up ? -14 : 14, scale: 0.96 }}
+            animate={
+              covering
+                ? { opacity: 1, y: 0, scale: 1 }
+                : { opacity: 0, y: transition.up ? 14 : -14, scale: 1.03 }
+            }
+            transition={{ duration: covering ? 0.5 : 0.6, ease: EASE }}
+          >
+            {transition.code && <span className="page-transition-code">{transition.code}</span>}
+            <span className="page-transition-sep">/</span>
+            <span className="page-transition-label">{transition.label}</span>
+          </Motion.div>
         </Motion.div>
       )}
     </AnimatePresence>

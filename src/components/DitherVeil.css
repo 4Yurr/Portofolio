@@ -1,8 +1,0 @@
-.dither-veil {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  mask-image: radial-gradient(ellipse at center, black 57%, transparent 75%);
-  touch-action: pan-y;
-}
