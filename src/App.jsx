@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { AnimatePresence, MotionConfig, motion as Motion } from 'framer-motion'
 import Navigasi from './components/Navigasi'
-import IntroScreen from './components/IntroScreen'
 import Preloader from './components/Preloader'
 import Utama from './components/Utama'
+import AboutMe from './components/AboutMe'
 import TechStackConstellation from './components/TechStackConstellation'
 import Works from './components/Works'
 import Experience from './components/Experience'
@@ -68,8 +68,8 @@ function PortfolioApp() {
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
               <Navigasi />
-              <IntroScreen />
               <Utama />
+              <AboutMe />
               <section className="section-container tech-section" id="tech-stack">
                 <TechStackConstellation />
               </section>

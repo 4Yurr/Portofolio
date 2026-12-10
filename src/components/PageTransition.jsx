@@ -3,7 +3,7 @@ import { AnimatePresence, motion as Motion } from 'framer-motion'
 
 const TRANSITION_EVENT = 'yurr:section-transition'
 
-export function scrollToSection(id) {
+export function scrollToSection(id, { focus = false } = {}) {
   const section = document.getElementById(id)
   if (!section) return
 
@@ -13,6 +13,11 @@ export function scrollToSection(id) {
   const navbarBottom = document.querySelector('.navbar')?.getBoundingClientRect().bottom ?? 0
   if (window.location.hash !== `#${id}`) {
     window.history.replaceState(null, '', `#${id}`)
+  }
+  if (focus) {
+    const heading = section.querySelector('h1, h2') ?? section
+    heading.tabIndex = -1
+    heading.focus({ preventScroll: true })
   }
   const landingDelta = () => {
     const bounds = content.getBoundingClientRect()
@@ -33,17 +38,17 @@ export function scrollToSection(id) {
 /**
  * Dispatch a smooth enter/exit transition before scrolling to a section id.
  */
-export function navigateToSection(targetId) {
+export function navigateToSection(targetId, { focus = false } = {}) {
   const id = String(targetId || '').replace(/^#/, '')
   if (!id) return
 
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
   if (reducedMotion) {
-    scrollToSection(id)
+    scrollToSection(id, { focus })
     return
   }
 
-  window.dispatchEvent(new CustomEvent(TRANSITION_EVENT, { detail: { id } }))
+  window.dispatchEvent(new CustomEvent(TRANSITION_EVENT, { detail: { id, focus } }))
 }
 
 /**
@@ -67,7 +72,7 @@ export function PageTransitionOverlay() {
       setPhase('exiting')
 
       const midTimer = window.setTimeout(() => {
-        scrollToSection(targetId)
+        scrollToSection(targetId, { focus: event.detail.focus })
         setPhase('entering')
       }, 220)
 

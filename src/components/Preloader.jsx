@@ -1,98 +1,43 @@
-import { useEffect, useState } from 'react'
-import { motion as Motion } from 'framer-motion'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { motion as Motion, useReducedMotion } from 'framer-motion'
 
-const BOOT_DURATION_MS = 1200
-const EXIT_DELAY_MS = 320
+const LOADING_DURATION_MS = 1200
+const WELCOME_DURATION_MS = 2000
 
 const Preloader = ({ onComplete }) => {
-  const [progress, setProgress] = useState(0)
-  const [ready, setReady] = useState(false)
+  const [showWelcome, setShowWelcome] = useState(false)
+  const reduced = useReducedMotion()
 
   useEffect(() => {
     document.body.classList.add('preloader-active')
-
-    const startedAt = performance.now()
-    let frame = 0
-
-    const tick = (now) => {
-      const ratio = Math.min(1, (now - startedAt) / BOOT_DURATION_MS)
-      setProgress(Math.round(ratio * 100))
-
-      if (ratio < 1) {
-        frame = requestAnimationFrame(tick)
-      } else {
-        setReady(true)
-      }
-    }
-
-    frame = requestAnimationFrame(tick)
-
-    return () => {
-      cancelAnimationFrame(frame)
-      document.body.classList.remove('preloader-active')
-    }
+    return () => document.body.classList.remove('preloader-active')
   }, [])
 
-  useEffect(() => {
-    if (!ready) return undefined
-    const timer = window.setTimeout(onComplete, EXIT_DELAY_MS)
+  useLayoutEffect(() => {
+    const next = showWelcome ? onComplete : () => setShowWelcome(true)
+    const duration = showWelcome ? WELCOME_DURATION_MS : reduced ? 160 : LOADING_DURATION_MS
+    const timer = window.setTimeout(next, duration)
     return () => window.clearTimeout(timer)
-  }, [onComplete, ready])
-
-  const status =
-    progress >= 100
-      ? 'READY.'
-      : progress > 62
-        ? 'CALIBRATING INTERFACE...'
-        : 'INITIALIZING ENVIRONMENT...'
+  }, [onComplete, reduced, showWelcome])
 
   return (
-    <Motion.div
-      className="preloader-screen"
-      initial={{ y: 0 }}
-      animate={{ y: 0 }}
-      exit={{ y: '-100%', transition: { duration: 0.58, ease: [0.76, 0, 0.24, 1] } }}
-      aria-label="Loading portfolio"
-      role="status"
-      aria-live="polite"
-    >
-      <div className="preloader-frame">
-        <div className="preloader-topline">
-          <span>YURR.MY.ID</span>
-          <span>BOOT SEQUENCE // 01</span>
-        </div>
-
+    <div className="preloader-screen" role="status">
+      {showWelcome ? (
+        <p className="preloader-welcome" lang="en">Welcome to <span>Yuraddin’s Portfolio</span></p>
+      ) : (
         <div className="preloader-center">
-          <div className="preloader-geometry" aria-hidden="true">
-            <span />
-          </div>
-          <p className="preloader-percentage">
-            {String(progress).padStart(2, '0')}
-            <span>%</span>
-          </p>
-          <p className="preloader-status">{status}</p>
-          <div
-            className="preloader-progress"
-            role="progressbar"
-            aria-label="Portfolio loading progress"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={progress}
-          >
+          <p className="preloader-status" lang="en">Loading</p>
+          <div className="preloader-progress" aria-hidden="true">
             <Motion.div
               className="preloader-progress-fill"
-              animate={{ scaleX: progress / 100 }}
-              transition={{ duration: 0.24, ease: 'easeOut' }}
+              initial={reduced ? false : { scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: reduced ? 0 : LOADING_DURATION_MS / 1000, ease: 'easeOut' }}
             />
           </div>
         </div>
-
-        <div className="preloader-bottomline">
-          <span>PORTFOLIO SYSTEM</span>
-          <span>{ready ? 'READY' : 'INITIALIZING'}</span>
-        </div>
-      </div>
-    </Motion.div>
+      )}
+    </div>
   )
 }
 

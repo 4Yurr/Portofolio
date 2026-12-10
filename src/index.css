@@ -620,132 +620,51 @@ body.preloader-active {
   z-index: 9999;
   inset: 0;
   display: grid;
+  place-items: center;
+  padding: 1.5rem;
   overflow: hidden;
-  background-color: #070B14;
-  background-image:
-    radial-gradient(circle at 22% 24%, rgba(56, 189, 248, 0.14), transparent 45%),
-    radial-gradient(circle at 78% 76%, rgba(99, 102, 241, 0.12), transparent 45%),
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
-  color: #F8FAFC;
-}
-
-.preloader-frame {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  width: 100%;
-  height: 100%;
-  padding: clamp(32px, 5vw, 64px);
-}
-
-.preloader-frame::before {
-  position: absolute;
-  inset: 24px;
-  border: 1px solid rgba(148, 163, 184, 0.11);
-  content: '';
-  pointer-events: none;
-}
-
-.preloader-topline,
-.preloader-bottomline {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  color: #38BDF8;
-  font-size: 0.65rem;
-  letter-spacing: 0.14em;
+  background: color-mix(in srgb, var(--bg-color) 60%, transparent);
+  color: var(--text-main);
 }
 
 .preloader-center {
-  display: flex;
-  width: min(360px, 100%);
-  flex-direction: column;
-  justify-content: center;
-  justify-self: center;
-}
-
-.preloader-geometry {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  margin-bottom: 1.8rem;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  animation: preloader-rotate 3.2s linear infinite;
-}
-
-.preloader-geometry::before,
-.preloader-geometry span {
-  position: absolute;
-  inset: 7px;
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  content: '';
-}
-
-.preloader-geometry span {
-  inset: -1px;
-  border-color: transparent;
-  border-top-color: #38BDF8;
-}
-
-@keyframes preloader-rotate {
-  to { transform: rotate(360deg); }
-}
-
-.preloader-percentage {
-  margin: 0;
-  color: #f8fafc;
-  font-size: clamp(5rem, 13vw, 8rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: 400;
-  letter-spacing: -0.1em;
-  line-height: 0.9;
-}
-
-.preloader-percentage span {
-  margin-left: 0.35rem;
-  color: #38BDF8;
-  font-size: 0.28em;
-  letter-spacing: 0;
-  vertical-align: top;
+  display: grid;
+  justify-items: center;
+  width: min(18rem, 100%);
+  text-align: center;
 }
 
 .preloader-status {
-  min-height: 1em;
-  margin: 1.1rem 0 0.85rem;
-  overflow: hidden;
-  color: #94A3B8;
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin: 0 0 .85rem;
+  color: var(--text-main);
+  font-size: .875rem;
 }
 
 .preloader-progress {
+  width: min(100%, 10rem);
   height: 2px;
   overflow: hidden;
-  background: rgba(148, 163, 184, 0.16);
+  border-radius: 2px;
+  background: #ffffff24;
 }
 
 .preloader-progress-fill {
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, #38BDF8, #818CF8);
-  transform: scaleX(0);
+  background: var(--accent);
   transform-origin: left center;
 }
 
-.preloader-bottomline {
-  color: #94A3B8;
+.preloader-welcome {
+  margin: 0;
+  font: 900 clamp(1.8rem, 5vw, 4rem)/1.1 var(--font-primary);
+  text-align: center;
+  text-wrap: balance;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .preloader-geometry {
-    animation: none;
-  }
+.preloader-welcome span {
+  display: block;
+  color: var(--accent);
 }
 
 .intro-root {

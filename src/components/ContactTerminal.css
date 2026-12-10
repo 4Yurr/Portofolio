@@ -1,6 +1,5 @@
 .signal-section { padding:clamp(5rem,9vw,8rem) 0 3rem; scroll-margin-top:3rem }
 .signal-inner { width:min(48rem,90%); margin-inline:auto }
-.signal-kicker { color:#fb923c; font: .82rem monospace; letter-spacing:.12em }
 .signal-inner h2 { margin:.4rem 0 1.5rem }
 .signal-inner h2 span { color:var(--accent) }
 .signal-terminal { background:#0a0a10e6; backdrop-filter:blur(16px); border:1px solid #ffffff24; border-radius:12px; overflow:hidden; font:.9rem/1.6 ui-monospace,monospace }

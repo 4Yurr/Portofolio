@@ -8,6 +8,7 @@ const navItems = [
   { target: 'works', labelEn: 'Work', labelId: 'Karya' },
   { target: 'experience', labelEn: 'Organization & Experience', labelId: 'Organisasi & Pengalaman' },
   { target: 'achievements', labelEn: 'Achievement', labelId: 'Achievement' },
+  { target: 'contact', labelEn: 'Contact', labelId: 'Kontak' },
 ]
 
 const Navigasi = () => {
@@ -40,7 +41,11 @@ const Navigasi = () => {
     }
 
     window.addEventListener('scroll', updateActive, { passive: true })
-    return () => window.removeEventListener('scroll', updateActive)
+    window.addEventListener('resize', updateActive)
+    return () => {
+      window.removeEventListener('scroll', updateActive)
+      window.removeEventListener('resize', updateActive)
+    }
   }, [])
 
   const toggleLanguage = () => {
@@ -59,7 +64,7 @@ const Navigasi = () => {
     event.preventDefault()
     setActive(target)
     setMenuOpen(false)
-    navigateToSection(target)
+    navigateToSection(target, { focus: menuOpen })
   }
 
   return (
@@ -75,14 +80,15 @@ const Navigasi = () => {
 
       <ul
         id="primary-navigation"
-        className={`nav-menu${menuOpen ? ' is-open' : ''}`}
+        className={`nav-menu notranslate${menuOpen ? ' is-open' : ''}`}
+        translate="no"
       >
         {navItems.map((item) => (
           <li key={item.target}>
             <a
               href={`#${item.target}`}
               className={active === item.target ? 'nav-active' : ''}
-              aria-current={active === item.target ? 'true' : undefined}
+              aria-current={active === item.target ? 'location' : undefined}
               onClick={(e) => handleNavClick(e, item.target)}
             >
               {lang === 'EN' ? item.labelEn : item.labelId}

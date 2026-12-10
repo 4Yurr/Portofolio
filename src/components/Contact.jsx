@@ -38,8 +38,7 @@ export default function Contact() {
   }
   return <section className="signal-section" id="contact">
     <div className="signal-inner" data-nav-content>
-      <p className="signal-kicker" data-nav-heading>GET IN TOUCH</p>
-      <h2 className="section-title">Contact<span>.</span></h2>
+      <h2 className="section-title" data-nav-heading>Contact<span>.</span></h2>
       <div className="signal-terminal">
         <header><span className="signal-dots" aria-hidden="true"><i/><i/><i/></span><span>yurr@space-station:~/contact</span><small>SSH // ACTIVE</small></header>
         <div className="signal-boot"><p>YURR-OS v2.6 // {english ? 'Deep Space Comms Shell ready.' : 'Terminal komunikasi siap.'}</p>
