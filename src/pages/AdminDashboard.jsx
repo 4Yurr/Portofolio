@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion as Motion, AnimatePresence } from 'framer-motion'
 import {
   FiPlus, FiEdit2, FiTrash2, FiSave, FiX, FiUpload,
-  FiLogOut, FiGrid, FiBriefcase, FiAward, FiImage,
+  FiLogOut, FiGrid, FiBriefcase, FiAward, FiImage, FiRefreshCw, FiRotateCcw,
 } from 'react-icons/fi'
 import {
   achievementYears,
   deleteTableItem,
+  fetchMergedWorks,
   fetchTable,
   isSupabaseConfigured,
   uploadMedia,
@@ -259,12 +260,22 @@ const ItemForm = ({ tabKey, initial, saving, onSave, onCancel }) => {
   )
 }
 
+const ORIGIN_LABEL = {
+  github: 'GitHub',
+  'github-custom': 'GitHub + Kustom',
+  manual: 'Manual',
+}
+
 const ItemRow = ({ item, tabKey, onEdit, onDelete }) => {
   const primary = item.title || item.role || item.name || `Item ${item.id?.slice(0, 6)}`
-  const secondary = tabKey === 'works' || tabKey === 'experiences'
+  const baseSecondary = tabKey === 'works' || tabKey === 'experiences'
     ? item.year || item.period || ''
     : item.organization || item.issuer || ''
+  const originTag = tabKey === 'works' && item.origin ? ORIGIN_LABEL[item.origin] : ''
+  const secondary = [baseSecondary, originTag].filter(Boolean).join(' · ')
   const thumb = item.imageUrl || item.logoUrl
+  const canRemove = tabKey !== 'works' || item.isSaved
+  const isOverride = tabKey === 'works' && item.origin === 'github-custom'
 
   return (
     <div className="adm-item-row">
@@ -280,12 +291,19 @@ const ItemRow = ({ item, tabKey, onEdit, onDelete }) => {
         {secondary && <p className="adm-item-sub">{secondary}</p>}
       </div>
       <div className="adm-item-actions">
-        <button className="adm-icon-btn" onClick={() => onEdit(item)} title="Edit" aria-label="Edit">
+        <button className="adm-icon-btn" onClick={() => onEdit(item)} title="Edit" aria-label={`Edit ${primary}`}>
           <FiEdit2 size={14} />
         </button>
-        <button className="adm-icon-btn adm-icon-btn-danger" onClick={() => onDelete(item.id)} title="Hapus" aria-label="Hapus">
-          <FiTrash2 size={14} />
-        </button>
+        {canRemove && (
+          <button
+            className="adm-icon-btn adm-icon-btn-danger"
+            onClick={() => onDelete(item)}
+            title={isOverride ? 'Kembalikan ke data asli GitHub' : 'Hapus'}
+            aria-label={isOverride ? `Reset ${primary} ke data GitHub` : `Hapus ${primary}`}
+          >
+            {isOverride ? <FiRotateCcw size={14} /> : <FiTrash2 size={14} />}
+          </button>
+        )}
       </div>
     </div>
   )
@@ -299,11 +317,17 @@ const TabPanel = ({ tab }) => {
   const [mode, setMode] = useState('list')
   const [editTarget, setEditTarget] = useState(null)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ force = false } = {}) => {
     setLoading(true)
     setError('')
     try {
-      setItems(await fetchTable(tab.key))
+      if (tab.key === 'works') {
+        const { items: merged, error: ghError } = await fetchMergedWorks({ force })
+        setItems(merged)
+        if (ghError) setError(ghError)
+      } else {
+        setItems(await fetchTable(tab.key))
+      }
     } catch (err) {
       setError(err?.message || 'Gagal memuat data.')
     } finally {
@@ -330,12 +354,16 @@ const TabPanel = ({ tab }) => {
     }
   }
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Yakin hapus item ini?')) return
+  const handleDelete = async (item) => {
+    const isOverride = tab.key === 'works' && item.origin === 'github-custom'
+    const message = isOverride
+      ? 'Reset kustomisasi dan kembalikan proyek ini ke data asli GitHub?'
+      : 'Yakin hapus item ini?'
+    if (!window.confirm(message)) return
     setError('')
     try {
-      await deleteTableItem(tab.key, id)
-      setItems((prev) => prev.filter((item) => item.id !== id))
+      await deleteTableItem(tab.key, item.id)
+      await load()
     } catch (err) {
       setError(err?.message || 'Gagal menghapus data.')
     }
@@ -351,15 +379,28 @@ const TabPanel = ({ tab }) => {
       <div className="adm-panel-toolbar">
         <span className="adm-panel-count">{loading ? 'Memuat…' : `${items.length} item`}</span>
         {mode === 'list' && (
-          <Motion.button
-            className="adm-btn adm-btn-primary"
-            onClick={() => setMode('add')}
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.97 }}
-          >
-            <FiPlus size={14} />
-            Tambah {tab.label}
-          </Motion.button>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            {tab.key === 'works' && (
+              <button
+                type="button"
+                className="adm-btn adm-btn-ghost"
+                disabled={loading}
+                onClick={() => load({ force: true })}
+              >
+                <FiRefreshCw size={14} />
+                Sinkronkan GitHub
+              </button>
+            )}
+            <Motion.button
+              className="adm-btn adm-btn-primary"
+              onClick={() => setMode('add')}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
+            >
+              <FiPlus size={14} />
+              Tambah {tab.label}
+            </Motion.button>
+          </div>
         )}
       </div>
 

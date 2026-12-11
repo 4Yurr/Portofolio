@@ -110,12 +110,12 @@ const mergeWorks = (githubWorks, customWorks) => {
   customWorks.forEach((item) => {
     const key = normalizeUrl(item.repoUrl)
     if (key) customByRepo.set(key, item)
-    else standalone.push(item)
+    else standalone.push({ ...item, origin: 'manual', isSaved: true })
   })
 
   const merged = githubWorks.map((gh) => {
     const override = customByRepo.get(normalizeUrl(gh.repoUrl))
-    if (!override) return gh
+    if (!override) return { ...gh, origin: 'github', isSaved: false }
     customByRepo.delete(normalizeUrl(gh.repoUrl))
     return {
       ...gh,
@@ -124,12 +124,28 @@ const mergeWorks = (githubWorks, customWorks) => {
       liveUrl: override.liveUrl || gh.liveUrl,
       imageUrl: override.imageUrl || gh.imageUrl,
       description: override.description || gh.description,
+      origin: 'github-custom',
+      isSaved: true,
     }
   })
 
   // Include any Supabase custom entries whose repoUrl wasn't in the public GitHub list.
-  customByRepo.forEach((item) => merged.push(item))
+  customByRepo.forEach((item) => merged.push({ ...item, origin: 'manual', isSaved: true }))
   return sortWorks([...merged, ...standalone])
+}
+
+export async function fetchMergedWorks({ force = false } = {}) {
+  const [ghResult, customResult] = await Promise.allSettled([
+    fetchGithubWorks({ force }),
+    fetchTable('works'),
+  ])
+  const ghItems = ghResult.status === 'fulfilled' ? ghResult.value : []
+  const customItems = customResult.status === 'fulfilled' ? customResult.value : []
+  const items = mergeWorks(ghItems, customItems)
+  const error = ghResult.status === 'rejected' && items.length === 0
+    ? (ghResult.reason?.message || 'Gagal memuat repositori GitHub.')
+    : null
+  return { items, error }
 }
 
 export const sortExperiences = (experiences = []) =>
@@ -377,17 +393,9 @@ export const useWorks = () => {
   const load = useCallback(async ({ force = false } = {}) => {
     setLoading(true)
     setError(null)
-    const [ghResult, customResult] = await Promise.allSettled([
-      fetchGithubWorks({ force }),
-      fetchTable('works'),
-    ])
-    const ghItems = ghResult.status === 'fulfilled' ? ghResult.value : []
-    const customItems = customResult.status === 'fulfilled' ? customResult.value : []
-    const merged = mergeWorks(ghItems, customItems)
-    setData(merged)
-    if (ghResult.status === 'rejected' && merged.length === 0) {
-      setError(ghResult.reason?.message || 'Gagal memuat repositori GitHub.')
-    }
+    const { items, error: loadError } = await fetchMergedWorks({ force })
+    setData(items)
+    setError(loadError)
     setLoading(false)
   }, [])
 
