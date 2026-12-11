@@ -3,6 +3,9 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase'
 
 export const achievementYears = ['2023', '2024', '2025', '2026']
 const MEDIA_BUCKET = 'portfolio-media'
+const GITHUB_USER = import.meta.env.VITE_GITHUB_USERNAME?.trim() || '4Yurr'
+const GITHUB_CACHE_KEY = `yur_github_works_v1_${GITHUB_USER.toLowerCase()}`
+const GITHUB_CACHE_TTL_MS = 5 * 60 * 1000
 
 export const LS_KEYS = {
   works: 'yurr_portfolio_v2_works',
@@ -26,7 +29,108 @@ export const writeLS = (key, data) => {
 }
 
 export const sortWorks = (works = []) =>
-  [...works].sort((a, b) => Number(b.year || 0) - Number(a.year || 0))
+  [...works].sort((a, b) => {
+    const yearDiff = Number(b.year || 0) - Number(a.year || 0)
+    if (yearDiff !== 0) return yearDiff
+    return new Date(b.updatedAt || b.created_at || 0).getTime()
+      - new Date(a.updatedAt || a.created_at || 0).getTime()
+  })
+
+const normalizeUrl = (url = '') =>
+  String(url).trim().replace(/\/+$/, '').toLowerCase()
+
+const formatRepoTitle = (name = '') =>
+  String(name).replace(/[-_]+/g, ' ').trim()
+
+const formatTopic = (topic = '') =>
+  String(topic)
+    .split('-')
+    .map((part) => (part.length <= 3 ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1)))
+    .join(' ')
+
+const mapGithubRepoToWork = (repo) => {
+  const stack = []
+  if (repo.language) stack.push(repo.language)
+  if (Array.isArray(repo.topics)) {
+    repo.topics.forEach((topic) => {
+      const label = formatTopic(topic)
+      if (label && !stack.some((item) => item.toLowerCase() === label.toLowerCase())) {
+        stack.push(label)
+      }
+    })
+  }
+  const created = repo.created_at || repo.pushed_at || ''
+  return {
+    id: `gh-${repo.id}`,
+    title: formatRepoTitle(repo.name),
+    year: created ? new Date(created).getFullYear() : new Date().getFullYear(),
+    description: repo.description?.trim() || '',
+    techStack: stack,
+    liveUrl: repo.homepage?.trim() || '',
+    repoUrl: repo.html_url || '',
+    imageUrl: `https://opengraph.githubassets.com/1/${repo.owner?.login || GITHUB_USER}/${repo.name}`,
+    created_at: created,
+    updatedAt: repo.pushed_at || created,
+    source: 'github',
+  }
+}
+
+export async function fetchGithubWorks({ force = false } = {}) {
+  if (!force) {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(GITHUB_CACHE_KEY) || 'null')
+      if (cached && Date.now() - cached.ts < GITHUB_CACHE_TTL_MS && Array.isArray(cached.items)) {
+        return cached.items
+      }
+    } catch { /* ignore storage errors */ }
+  }
+
+  const res = await fetch(
+    `https://api.github.com/users/${encodeURIComponent(GITHUB_USER)}/repos?sort=pushed&per_page=100`,
+    { headers: { Accept: 'application/vnd.github+json' } }
+  )
+  if (!res.ok) throw new Error(`GitHub API error (${res.status})`)
+  const repos = await res.json()
+  if (!Array.isArray(repos)) return []
+
+  const items = repos
+    .filter((repo) => !repo.fork && !repo.archived && repo.name?.toLowerCase() !== GITHUB_USER.toLowerCase())
+    .map(mapGithubRepoToWork)
+
+  try {
+    sessionStorage.setItem(GITHUB_CACHE_KEY, JSON.stringify({ ts: Date.now(), items }))
+  } catch { /* ignore storage quota */ }
+  return items
+}
+
+const mergeWorks = (githubWorks, customWorks) => {
+  const customByRepo = new Map()
+  const standalone = []
+
+  customWorks.forEach((item) => {
+    const key = normalizeUrl(item.repoUrl)
+    if (key) customByRepo.set(key, item)
+    else standalone.push(item)
+  })
+
+  const merged = githubWorks.map((gh) => {
+    const override = customByRepo.get(normalizeUrl(gh.repoUrl))
+    if (!override) return gh
+    customByRepo.delete(normalizeUrl(gh.repoUrl))
+    return {
+      ...gh,
+      ...override,
+      techStack: override.techStack?.length ? override.techStack : gh.techStack,
+      liveUrl: override.liveUrl || gh.liveUrl,
+      imageUrl: override.imageUrl || gh.imageUrl,
+      description: override.description || gh.description,
+    }
+  })
+
+  // Include any Supabase custom entries whose repoUrl wasn't in the public GitHub list.
+  customByRepo.forEach((item) => merged.push(item))
+  return sortWorks([...merged, ...standalone])
+}
 
 export const sortExperiences = (experiences = []) =>
   [...experiences].sort((a, b) => {
@@ -265,7 +369,35 @@ const usePortfolioTable = (table) => {
   return { data, loading, error, refresh }
 }
 
-export const useWorks = () => usePortfolioTable('works')
+export const useWorks = () => {
+  const [data, setData] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  const load = useCallback(async ({ force = false } = {}) => {
+    setLoading(true)
+    setError(null)
+    const [ghResult, customResult] = await Promise.allSettled([
+      fetchGithubWorks({ force }),
+      fetchTable('works'),
+    ])
+    const ghItems = ghResult.status === 'fulfilled' ? ghResult.value : []
+    const customItems = customResult.status === 'fulfilled' ? customResult.value : []
+    const merged = mergeWorks(ghItems, customItems)
+    setData(merged)
+    if (ghResult.status === 'rejected' && merged.length === 0) {
+      setError(ghResult.reason?.message || 'Gagal memuat repositori GitHub.')
+    }
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const refresh = useCallback(() => load({ force: true }), [load])
+  return { data, loading, error, refresh }
+}
 export const useExperiences = () => usePortfolioTable('experiences')
 export const useAchievements = () => usePortfolioTable('achievements')
 export { isSupabaseConfigured }

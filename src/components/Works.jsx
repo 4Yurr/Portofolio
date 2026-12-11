@@ -72,7 +72,14 @@ const ProjectCard = ({ work, onClick }) => {
       {/* Thumbnail */}
       <div className="work-thumb-wrap">
         {imageUrl ? (
-          <img className="work-thumb-img" src={imageUrl} alt={title} loading="lazy" />
+          <img
+            className="work-thumb-img"
+            src={imageUrl}
+            alt={title}
+            width={1200}
+            height={600}
+            loading="lazy"
+          />
         ) : (
           <div className="work-thumb-placeholder">
             <FiGrid size={28} opacity={0.4} />
@@ -112,7 +119,7 @@ const ProjectCard = ({ work, onClick }) => {
       {/* Content */}
       <div className="work-card-body">
         <h3 className="work-card-title">{title}</h3>
-        <p className="work-card-desc">{description}</p>
+        {description && <p className="work-card-desc">{description}</p>}
         {techStack.length > 0 && (
           <div className="work-pill-row">
             {techStack.slice(0, 4).map((tech) => (
@@ -220,7 +227,7 @@ const WorkModal = ({ work, onClose, lang }) => {
 // ─── Main component ───────────────────────────────────────────────────────────
 const Works = () => {
   const lang = useLang()
-  const { data: works, loading } = useWorks()
+  const { data: works, loading, error, refresh } = useWorks()
   const [selectedWork, setSelectedWork] = useState(null)
   const timelineRef = useRef(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
@@ -284,6 +291,19 @@ const Works = () => {
             {[1, 2, 3].map((i) => (
               <div key={i} className="work-skeleton" />
             ))}
+          </div>
+        ) : error ? (
+          <div className="works-empty" role="alert">
+            <div className="works-empty-icon">
+              <FiGithub size={32} />
+            </div>
+            <p className="works-empty-label">
+              {lang === 'EN' ? 'Could not load GitHub repositories.' : 'Gagal memuat repositori GitHub.'}
+            </p>
+            <p className="works-empty-sub">{error}</p>
+            <button type="button" className="btn-primary" onClick={refresh} style={{ marginTop: '0.75rem' }}>
+              {lang === 'EN' ? 'Try again' : 'Coba lagi'}
+            </button>
           </div>
         ) : works.length === 0 ? (
           <EmptyState lang={lang} />
