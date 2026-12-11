@@ -8,14 +8,14 @@ const identity = {
     hint: 'Geser untuk memutar · Klik untuk menjelajahi',
     keys: 'Gunakan tombol panah untuk memutar.',
     close: 'Tutup identitas logo',
-    description: 'Logo YURR. merupakan monogram personal yang merepresentasikan identitas Yuraddin melalui bentuk huruf yang saling terhubung. Desain modern dan minimalis ini mencerminkan integrasi teknologi, eksplorasi, dan pengembangan berkelanjutan.',
+    description: 'Logo Yur. merupakan monogram personal yang merepresentasikan identitas Yuraddin melalui bentuk huruf yang saling terhubung. Desain modern dan minimalis ini mencerminkan integrasi teknologi, eksplorasi, dan pengembangan berkelanjutan.',
     values: ['Identitas', 'Integrasi', 'Pertumbuhan'],
   },
   EN: {
     hint: 'Drag to rotate · Click to explore',
     keys: 'Use the arrow keys to rotate.',
     close: 'Close logo identity',
-    description: 'The YURR. logo is Yuraddin’s personal monogram, built from interconnected letterforms. Its modern, minimal design reflects technology integration, exploration, and continuous growth.',
+    description: 'The Yur. logo is Yuraddin’s personal monogram, built from interconnected letterforms. Its modern, minimal design reflects technology integration, exploration, and continuous growth.',
     values: ['Identity', 'Integration', 'Growth'],
   },
 }

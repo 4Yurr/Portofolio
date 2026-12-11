@@ -1,37 +1,53 @@
-/**
- * AdminLogin.jsx
- * Hidden admin login page — accessed only via /admin URL.
- * Password stored in VITE_ADMIN_PASSWORD env var or defaults to "yurr2026".
- * Session tracked in sessionStorage key "yurr_admin_authed".
- */
-
 import { useState } from 'react'
 import { motion as Motion } from 'framer-motion'
-import { FiLock, FiEye, FiEyeOff, FiArrowLeft } from 'react-icons/fi'
+import { FiLock, FiMail, FiEye, FiEyeOff, FiArrowLeft } from 'react-icons/fi'
+import { isSupabaseConfigured, supabase } from '../lib/supabase'
 
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'yurr2026'
+const FALLBACK_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'yurr2026'
 
 const AdminLogin = ({ onLogin }) => {
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPass, setShowPass] = useState(false)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const [shaking, setShaking] = useState(false)
 
-  const handleSubmit = (e) => {
+  const triggerShake = (message) => {
+    setError(message)
+    setShaking(true)
+    setTimeout(() => setShaking(false), 500)
+  }
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (password === ADMIN_PASSWORD) {
+    setError('')
+
+    if (isSupabaseConfigured) {
+      setSubmitting(true)
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      })
+      setSubmitting(false)
+      if (authError) {
+        triggerShake('Email atau password salah. Periksa akun admin Supabase Anda.')
+        return
+      }
+      onLogin()
+      return
+    }
+
+    if (password === FALLBACK_PASSWORD) {
       sessionStorage.setItem('yurr_admin_authed', '1')
       onLogin()
     } else {
-      setError('Password salah. Coba lagi.')
-      setShaking(true)
-      setTimeout(() => setShaking(false), 500)
+      triggerShake('Password salah. Coba lagi.')
     }
   }
 
   return (
     <div className="adm-login-root">
-      {/* Background grid */}
       <div className="adm-login-bg" />
 
       <Motion.div
@@ -40,33 +56,53 @@ const AdminLogin = ({ onLogin }) => {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       >
-        {/* Logo */}
         <div className="adm-login-logo">
           <FiLock size={22} />
         </div>
         <h1 className="adm-login-title">Admin Panel</h1>
-        <p className="adm-login-sub">YURR Portfolio: Area Terbatas</p>
+        <p className="adm-login-sub">Yur Portfolio: Area Terbatas</p>
 
         <form onSubmit={handleSubmit} className="adm-login-form">
+          {isSupabaseConfigured && (
+            <div className="adm-field">
+              <label className="adm-field-label" htmlFor="adm-email">Email Admin</label>
+              <div className="adm-input-wrap">
+                <FiMail size={14} className="adm-input-icon" />
+                <input
+                  id="adm-email"
+                  type="email"
+                  className="adm-input"
+                  value={email}
+                  onChange={(e) => { setEmail(e.target.value); setError('') }}
+                  placeholder="email@domain.com"
+                  autoComplete="email"
+                  required
+                  autoFocus
+                />
+              </div>
+            </div>
+          )}
+
           <div className="adm-field">
-            <label className="adm-field-label">Password</label>
+            <label className="adm-field-label" htmlFor="adm-password">Password</label>
             <div className="adm-input-wrap">
               <FiLock size={14} className="adm-input-icon" />
               <input
+                id="adm-password"
                 type={showPass ? 'text' : 'password'}
                 className="adm-input"
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setError('') }}
                 placeholder="Masukkan password admin"
                 autoComplete="current-password"
-                autoFocus
+                required
+                autoFocus={!isSupabaseConfigured}
               />
               <button
                 type="button"
                 className="adm-eye-btn"
                 onClick={() => setShowPass((v) => !v)}
-                tabIndex={-1}
-                aria-label="Toggle password visibility"
+                aria-label={showPass ? 'Sembunyikan password' : 'Tampilkan password'}
               >
                 {showPass ? <FiEyeOff size={15} /> : <FiEye size={15} />}
               </button>
@@ -77,18 +113,19 @@ const AdminLogin = ({ onLogin }) => {
           <Motion.button
             type="submit"
             className="adm-submit-btn"
+            disabled={submitting}
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.98 }}
           >
-            Masuk ke Dashboard
+            {submitting ? 'Memverifikasi…' : 'Masuk ke Dashboard'}
           </Motion.button>
         </form>
 
-        {/* Info hint */}
-        <div className="adm-login-hint">
-          <p>Default password: <code>yurr2026</code></p>
-          <p>Ganti via variabel <code>VITE_ADMIN_PASSWORD</code> di file <code>.env</code></p>
-        </div>
+        {!isSupabaseConfigured && (
+          <div className="adm-login-hint">
+            <p>Mode lokal (localStorage). Isi <code>VITE_SUPABASE_URL</code> dan <code>VITE_SUPABASE_ANON_KEY</code> untuk mengaktifkan backend Supabase.</p>
+          </div>
+        )}
 
         <a href="/" className="adm-back-link">
           <FiArrowLeft size={14} />

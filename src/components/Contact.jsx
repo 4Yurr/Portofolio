@@ -40,13 +40,13 @@ export default function Contact() {
     <div className="signal-inner" data-nav-content>
       <h2 className="section-title" data-nav-heading>Contact<span>.</span></h2>
       <div className="signal-terminal">
-        <header><span className="signal-dots" aria-hidden="true"><i/><i/><i/></span><span>yurr@space-station:~/contact</span><small>SSH // ACTIVE</small></header>
-        <div className="signal-boot"><p>YURR-OS v2.6 // {english ? 'Deep Space Comms Shell ready.' : 'Terminal komunikasi siap.'}</p>
+        <header><span className="signal-dots" aria-hidden="true"><i/><i/><i/></span><span>Yur@space-station:~/contact</span><small>SSH // ACTIVE</small></header>
+        <div className="signal-boot"><p>Yur-OS v2.6 // {english ? 'Deep Space Comms Shell ready.' : 'Terminal komunikasi siap.'}</p>
           <p>{english ? 'Type your details below to prepare an email draft.' : 'Isi detail di bawah untuk menyiapkan draf email.'}</p></div>
         <form onSubmit={submit} onReset={() => {setDraft(null); setError(false)}} onInput={e => {e.target.setCustomValidity(''); setDraft(null)}}>
           <label><span>const name =</span><input name="name" autoComplete="name" required placeholder={english ? '"Your name"' : '"Nama Anda"'}/></label>
           <label><span>const email =</span><input type="email" autoComplete="email" name="email" required placeholder='"email@domain.com"'/></label>
-          <label><span>const msg =</span><textarea name="message" rows={3} required placeholder={english ? '"Hello YURR, let’s collaborate..."' : '"Halo YURR, mari berkolaborasi..."'}/></label>
+          <label><span>const msg =</span><textarea name="message" rows={3} required placeholder={english ? '"Hello Yur, let’s collaborate..."' : '"Halo Yur, mari berkolaborasi..."'}/></label>
           <button className="signal-send" type="submit"><FiTerminal/>Execute Send()</button>
           <div role="status">{draft && <div className="signal-log">
             <p>$ send-signal --from "{draft.name}" &lt;{draft.sender}&gt;</p>
@@ -58,7 +58,7 @@ export default function Contact() {
       </div>
     </div>
     <div className="signal-marquee" aria-hidden="true">
-      <Marquee>Hello I'm YURR<b>.</b></Marquee>
+      <Marquee>Hello I'm Yur<b>.</b></Marquee>
       <Marquee>Fullstack Web Developer <b>&amp;</b> IoT Engineer</Marquee>
     </div>
   </section>

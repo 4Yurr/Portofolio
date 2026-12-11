@@ -9,7 +9,7 @@ const profile = {
     education: ['Pendidikan', 'Teknik Komputer, Universitas Syiah Kuala'],
     interests: 'Bidang Minat',
     career: ['Arah Karier', 'Mengembangkan kompetensi rekayasa perangkat lunak dan integrasi sistem melalui pembelajaran dan pengalaman praktis.'],
-    logo: 'Logo YURR., monogram YR dengan gelombang U',
+    logo: 'Logo Yur., monogram YR dengan gelombang U',
   },
   EN: {
     intro: 'I am a Computer Engineering student at Universitas Syiah Kuala with an interest in software development and technology integration. I enjoy understanding how systems work, from design to implementation.',
@@ -17,7 +17,7 @@ const profile = {
     education: ['Education', 'Computer Engineering, Universitas Syiah Kuala'],
     interests: 'Fields of Interest',
     career: ['Career Direction', 'Develop software engineering and system integration competencies through learning and practical experience.'],
-    logo: 'YURR. logo, YR monogram with a U-shaped wave',
+    logo: 'Yur. logo, YR monogram with a U-shaped wave',
   },
 }
 

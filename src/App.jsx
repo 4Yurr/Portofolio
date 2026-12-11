@@ -15,6 +15,7 @@ import Galaxy from './components/Galaxy'
 import ScrollProgress from './components/ScrollProgress'
 import { PageTransitionOverlay } from './components/PageTransition'
 import { LangProvider } from './data/portfolioLang.jsx'
+import { isSupabaseConfigured, supabase } from './lib/supabase'
 import AdminLogin from './pages/AdminLogin.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 
@@ -24,15 +25,44 @@ const isAdminRoute =
 
 // ─── Admin shell (login gate) ─────────────────────────────────────────────────
 function AdminShell() {
+  const [checking, setChecking] = useState(isSupabaseConfigured)
   const [authed, setAuthed] = useState(
-    () => sessionStorage.getItem('yurr_admin_authed') === '1'
+    () => !isSupabaseConfigured && sessionStorage.getItem('yurr_admin_authed') === '1'
   )
 
-  const handleLogout = () => {
-    sessionStorage.removeItem('yurr_admin_authed')
+  useEffect(() => {
+    if (!isSupabaseConfigured) return undefined
+    let active = true
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return
+      setAuthed(Boolean(data.session))
+      setChecking(false)
+    })
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthed(Boolean(session))
+    })
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [])
+
+  const handleLogout = async () => {
+    if (isSupabaseConfigured) {
+      await supabase.auth.signOut()
+    } else {
+      sessionStorage.removeItem('yurr_admin_authed')
+    }
     setAuthed(false)
   }
 
+  if (checking) {
+    return (
+      <div className="adm-login-root">
+        <p className="adm-login-sub">Memeriksa sesi admin…</p>
+      </div>
+    )
+  }
   if (!authed) return <AdminLogin onLogin={() => setAuthed(true)} />
   return <AdminDashboard onLogout={handleLogout} />
 }

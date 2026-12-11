@@ -78,7 +78,7 @@ const Navigasi = () => {
         whileTap={{ scale: 0.94 }}
         onClick={(e) => handleNavClick(e, 'home')}
       >
-        YURR<span>.</span>
+        Yur<span>.</span>
       </Motion.a>
 
       <ul

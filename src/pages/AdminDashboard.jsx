@@ -1,60 +1,42 @@
-/**
- * AdminDashboard.jsx
- * Full CRUD dashboard for Works, Experiences, Achievements.
- * Images compressed to Base64 DataURL and stored directly in localStorage.
- */
-
-import { useState, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion as Motion, AnimatePresence } from 'framer-motion'
 import {
   FiPlus, FiEdit2, FiTrash2, FiSave, FiX, FiUpload,
   FiLogOut, FiGrid, FiBriefcase, FiAward, FiImage,
 } from 'react-icons/fi'
-import { achievementYears, LS_KEYS, readLS, sortExperiences, sortWorks, writeLS } from '../data/portfolioStore'
+import {
+  achievementYears,
+  deleteTableItem,
+  fetchTable,
+  isSupabaseConfigured,
+  uploadMedia,
+  upsertTableItem,
+} from '../data/portfolioStore'
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
 
-const compressToBase64 = (file, maxW = 1200, quality = 0.82) =>
-  new Promise((resolve) => {
-    const img = new Image()
-    const url = URL.createObjectURL(file)
-    img.onload = () => {
-      const scale = Math.min(1, maxW / img.width)
-      const canvas = document.createElement('canvas')
-      canvas.width = Math.round(img.width * scale)
-      canvas.height = Math.round(img.height * scale)
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
-      resolve(canvas.toDataURL('image/webp', quality))
-      URL.revokeObjectURL(url)
-    }
-    img.src = url
-  })
-
-// ─── Tabs config ──────────────────────────────────────────────────────────────
 const TABS = [
-  { key: 'works',       label: 'Karya',                   icon: FiGrid,      lsKey: LS_KEYS.works },
-  { key: 'experiences', label: 'Organisasi & Pengalaman',  icon: FiBriefcase, lsKey: LS_KEYS.experiences },
-  { key: 'achievements',label: 'Achievement',              icon: FiAward,     lsKey: LS_KEYS.achievements },
+  { key: 'works',        label: 'Karya',                  icon: FiGrid },
+  { key: 'experiences',  label: 'Organisasi & Pengalaman', icon: FiBriefcase },
+  { key: 'achievements', label: 'Achievement',             icon: FiAward },
 ]
 
-// ─── Field definitions per tab ────────────────────────────────────────────────
 const FIELDS = {
   works: [
     { key: 'title',       label: 'Judul Proyek',   type: 'text',     required: true },
-    { key: 'year',        label: 'Tahun',           type: 'number',   required: true },
-    { key: 'description', label: 'Deskripsi',       type: 'textarea', required: true },
+    { key: 'year',        label: 'Tahun',          type: 'number',   required: true },
+    { key: 'description', label: 'Deskripsi',      type: 'textarea', required: true },
     { key: 'techStack',   label: 'Tech Stack (pisahkan koma)', type: 'text' },
-    { key: 'liveUrl',     label: 'Live URL',        type: 'url' },
-    { key: 'repoUrl',     label: 'GitHub URL',      type: 'url' },
-    { key: 'imageUrl',    label: 'Thumbnail',       type: 'image' },
+    { key: 'liveUrl',     label: 'Live URL',       type: 'url' },
+    { key: 'repoUrl',     label: 'GitHub URL',     type: 'url' },
+    { key: 'imageUrl',    label: 'Thumbnail',      type: 'image' },
   ],
   experiences: [
-    { key: 'role',         label: 'Jabatan / Peran',    type: 'text',     required: true },
-    { key: 'organization', label: 'Organisasi / Instansi', type: 'text',  required: true },
+    { key: 'role',         label: 'Jabatan / Peran',      type: 'text',     required: true },
+    { key: 'organization', label: 'Organisasi / Instansi', type: 'text',    required: true },
     { key: 'year',         label: 'Tahun (contoh: 2025 - 2026)', type: 'text', required: true },
-    { key: 'location',     label: 'Lokasi',             type: 'text' },
-    { key: 'description',  label: 'Deskripsi Singkat',  type: 'textarea' },
+    { key: 'location',     label: 'Lokasi',               type: 'text' },
+    { key: 'description',  label: 'Deskripsi Singkat',    type: 'textarea' },
     { key: 'highlights',   label: 'Highlights (pisahkan baris baru)', type: 'multiline' },
     { key: 'logoUrl',      label: 'Logo / Foto Kegiatan', type: 'image' },
   ],
@@ -63,25 +45,31 @@ const FIELDS = {
     { key: 'issuer',        label: 'Penyelenggara',     type: 'text' },
     { key: 'year',          label: 'Tahun',             type: 'select', options: achievementYears, required: true },
     { key: 'level',         label: 'Tingkat',           type: 'select',
-      options: ['Nasional','Provinsi','Kampus','Sertifikasi','Internasional'] },
+      options: ['Nasional', 'Provinsi', 'Kampus', 'Sertifikasi', 'Internasional'] },
     { key: 'description',   label: 'Deskripsi Singkat', type: 'textarea' },
     { key: 'credentialUrl', label: 'URL Credential / Sertifikat', type: 'url' },
     { key: 'imageUrl',      label: 'Foto Sertifikat',   type: 'image' },
   ],
 }
 
-// ─── Image Upload field ───────────────────────────────────────────────────────
-const ImageUpload = ({ value, onChange }) => {
+const ImageUpload = ({ folder, value, onChange }) => {
   const inputRef = useRef()
   const [dragging, setDragging] = useState(false)
-  const [compressing, setCompressing] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
 
   const handleFile = async (file) => {
     if (!file || !file.type.startsWith('image/')) return
-    setCompressing(true)
-    const b64 = await compressToBase64(file)
-    onChange(b64)
-    setCompressing(false)
+    setUploading(true)
+    setUploadError('')
+    try {
+      const url = await uploadMedia(folder, file)
+      onChange(url)
+    } catch (err) {
+      setUploadError(err?.message || 'Gagal mengunggah gambar.')
+    } finally {
+      setUploading(false)
+    }
   }
 
   const onDrop = (e) => {
@@ -92,7 +80,6 @@ const ImageUpload = ({ value, onChange }) => {
 
   return (
     <div className="adm-img-upload">
-      {/* Drop zone */}
       <div
         className={`adm-dropzone${dragging ? ' adm-dropzone-active' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
@@ -101,15 +88,17 @@ const ImageUpload = ({ value, onChange }) => {
         onClick={() => inputRef.current?.click()}
         role="button"
         tabIndex={0}
-        onKeyDown={(e) => e.key === 'Enter' && inputRef.current?.click()}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && inputRef.current?.click()}
       >
-        {compressing ? (
-          <span className="adm-dropzone-label">Mengompresi…</span>
+        {uploading ? (
+          <span className="adm-dropzone-label">
+            {isSupabaseConfigured ? 'Mengompresi & mengunggah…' : 'Mengompresi…'}
+          </span>
         ) : (
           <>
             <FiUpload size={18} className="adm-dropzone-icon" />
             <span className="adm-dropzone-label">
-              Drag & Drop atau <u>klik untuk pilih</u>
+              Drag &amp; Drop atau <u>klik untuk pilih</u>
             </span>
             <span className="adm-dropzone-hint">JPG, PNG, WEBP, dikompres otomatis</span>
           </>
@@ -122,7 +111,7 @@ const ImageUpload = ({ value, onChange }) => {
         style={{ display: 'none' }}
         onChange={(e) => handleFile(e.target.files[0])}
       />
-      {/* Preview */}
+      {uploadError && <p className="adm-field-error">{uploadError}</p>}
       {value && (
         <div className="adm-img-preview-wrap">
           <img src={value} alt="preview" className="adm-img-preview" />
@@ -140,8 +129,7 @@ const ImageUpload = ({ value, onChange }) => {
   )
 }
 
-// ─── Generic form ─────────────────────────────────────────────────────────────
-const ItemForm = ({ tabKey, initial, onSave, onCancel }) => {
+const ItemForm = ({ tabKey, initial, saving, onSave, onCancel }) => {
   const fields = FIELDS[tabKey]
   const [form, setForm] = useState(() => {
     const base = {}
@@ -180,7 +168,6 @@ const ItemForm = ({ tabKey, initial, onSave, onCancel }) => {
   const handleSubmit = (e) => {
     e.preventDefault()
     if (!validate()) return
-    // Normalize array fields
     const payload = { ...form }
     if (tabKey === 'works') payload.year = Number(payload.year)
     if (tabKey === 'experiences') payload.year = payload.year.trim()
@@ -209,7 +196,7 @@ const ItemForm = ({ tabKey, initial, onSave, onCancel }) => {
           </label>
 
           {field.type === 'image' ? (
-            <ImageUpload value={form[field.key]} onChange={(v) => set(field.key, v)} />
+            <ImageUpload folder={tabKey} value={form[field.key]} onChange={(v) => set(field.key, v)} />
           ) : field.type === 'select' ? (
             <select
               className="adm-input adm-select"
@@ -256,13 +243,14 @@ const ItemForm = ({ tabKey, initial, onSave, onCancel }) => {
         <Motion.button
           type="submit"
           className="adm-btn adm-btn-primary"
+          disabled={saving}
           whileHover={{ y: -1 }}
           whileTap={{ scale: 0.97 }}
         >
           <FiSave size={14} />
-          {initial ? 'Simpan Perubahan' : 'Tambah Data'}
+          {saving ? 'Menyimpan…' : initial ? 'Simpan Perubahan' : 'Tambah Data'}
         </Motion.button>
-        <button type="button" className="adm-btn adm-btn-ghost" onClick={onCancel}>
+        <button type="button" className="adm-btn adm-btn-ghost" disabled={saving} onClick={onCancel}>
           <FiX size={14} />
           Batal
         </button>
@@ -271,10 +259,8 @@ const ItemForm = ({ tabKey, initial, onSave, onCancel }) => {
   )
 }
 
-// ─── Single item row ──────────────────────────────────────────────────────────
 const ItemRow = ({ item, tabKey, onEdit, onDelete }) => {
-  const primary =
-    item.title || item.role || item.name || `Item ${item.id?.slice(0, 6)}`
+  const primary = item.title || item.role || item.name || `Item ${item.id?.slice(0, 6)}`
   const secondary = tabKey === 'works' || tabKey === 'experiences'
     ? item.year || item.period || ''
     : item.organization || item.issuer || ''
@@ -305,39 +291,54 @@ const ItemRow = ({ item, tabKey, onEdit, onDelete }) => {
   )
 }
 
-// ─── Tab panel ────────────────────────────────────────────────────────────────
 const TabPanel = ({ tab }) => {
-  const [items, setItems] = useState(() => {
-    const stored = readLS(tab.lsKey) ?? []
-    if (tab.key === 'works') return sortWorks(stored)
-    return tab.key === 'experiences' ? sortExperiences(stored) : stored
-  })
-  const [mode, setMode] = useState('list') // 'list' | 'add' | 'edit'
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [mode, setMode] = useState('list')
   const [editTarget, setEditTarget] = useState(null)
 
-  const persist = (next) => {
-    const sorted = tab.key === 'works'
-      ? sortWorks(next)
-      : tab.key === 'experiences'
-        ? sortExperiences(next)
-        : next
-    writeLS(tab.lsKey, sorted)
-    setItems(sorted)
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      setItems(await fetchTable(tab.key))
+    } catch (err) {
+      setError(err?.message || 'Gagal memuat data.')
+    } finally {
+      setLoading(false)
+    }
+  }, [tab.key])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const handleSave = async (item) => {
+    setSaving(true)
+    setError('')
+    try {
+      await upsertTableItem(tab.key, item)
+      await load()
+      setMode('list')
+      setEditTarget(null)
+    } catch (err) {
+      setError(err?.message || 'Gagal menyimpan data. Pastikan Anda login dengan akun admin Supabase.')
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const handleSave = (item) => {
-    const existing = items.find((i) => i.id === item.id)
-    const next = existing
-      ? items.map((i) => (i.id === item.id ? item : i))
-      : [item, ...items]
-    persist(next)
-    setMode('list')
-    setEditTarget(null)
-  }
-
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     if (!window.confirm('Yakin hapus item ini?')) return
-    persist(items.filter((i) => i.id !== id))
+    setError('')
+    try {
+      await deleteTableItem(tab.key, id)
+      setItems((prev) => prev.filter((item) => item.id !== id))
+    } catch (err) {
+      setError(err?.message || 'Gagal menghapus data.')
+    }
   }
 
   const handleEdit = (item) => {
@@ -347,9 +348,8 @@ const TabPanel = ({ tab }) => {
 
   return (
     <div className="adm-tab-panel">
-      {/* Toolbar */}
       <div className="adm-panel-toolbar">
-        <span className="adm-panel-count">{items.length} item</span>
+        <span className="adm-panel-count">{loading ? 'Memuat…' : `${items.length} item`}</span>
         {mode === 'list' && (
           <Motion.button
             className="adm-btn adm-btn-primary"
@@ -363,6 +363,15 @@ const TabPanel = ({ tab }) => {
         )}
       </div>
 
+      {error && (
+        <div className="adm-login-error" role="alert" style={{ marginBottom: '1rem' }}>
+          {error}{' '}
+          <button type="button" onClick={load} style={{ textDecoration: 'underline', marginLeft: '0.5rem' }}>
+            Coba lagi
+          </button>
+        </div>
+      )}
+
       <AnimatePresence mode="wait">
         {mode === 'list' ? (
           <Motion.div
@@ -373,7 +382,11 @@ const TabPanel = ({ tab }) => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            {items.length === 0 ? (
+            {loading ? (
+              <div className="adm-empty">
+                <p>Memuat data {tab.label}…</p>
+              </div>
+            ) : items.length === 0 ? (
               <div className="adm-empty">
                 <p>Belum ada data. Klik <strong>Tambah</strong> untuk memulai.</p>
               </div>
@@ -405,6 +418,7 @@ const TabPanel = ({ tab }) => {
             <ItemForm
               tabKey={tab.key}
               initial={mode === 'edit' ? editTarget : null}
+              saving={saving}
               onSave={handleSave}
               onCancel={() => { setMode('list'); setEditTarget(null) }}
             />
@@ -415,18 +429,15 @@ const TabPanel = ({ tab }) => {
   )
 }
 
-// ─── Main Dashboard ───────────────────────────────────────────────────────────
 const AdminDashboard = ({ onLogout }) => {
   const [activeTab, setActiveTab] = useState('works')
-
   const currentTab = TABS.find((t) => t.key === activeTab)
 
   return (
     <div className="adm-root">
-      {/* Sidebar */}
       <aside className="adm-sidebar">
         <div className="adm-sidebar-logo">
-          <span className="adm-logo-text">YURR<span className="adm-logo-dot">.</span></span>
+          <span className="adm-logo-text">Yur<span className="adm-logo-dot">.</span></span>
           <span className="adm-logo-sub">Admin</span>
         </div>
 
@@ -458,12 +469,13 @@ const AdminDashboard = ({ onLogout }) => {
         </div>
       </aside>
 
-      {/* Main content */}
       <main className="adm-main">
         <header className="adm-main-header">
           <div>
             <h1 className="adm-main-title">{currentTab?.label}</h1>
-            <p className="adm-main-sub">Kelola data yang ditampilkan di halaman utama portofolio</p>
+            <p className="adm-main-sub">
+              Kelola data portofolio ({isSupabaseConfigured ? 'Terhubung ke Supabase' : 'Mode lokal: localStorage'})
+            </p>
           </div>
         </header>
 
