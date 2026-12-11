@@ -1,12 +1,23 @@
-# React + Vite
+# Yur Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Website portofolio pribadi **Yuraddin (Yur)**, mahasiswa Teknik Komputer Universitas Syiah Kuala dan Full-Stack Developer.
 
-Currently, two official plugins are available:
+## Fitur Utama
+- **Navigasi & Koreografi Animasi:** Animasi scroll dan animasi tap menu terpisah yang disesuaikan dengan layout setiap bagian (Home, About Me, Tech Stack, Karya, Organisasi & Pengalaman, Achievement, dan Kontak) serta mendukung `prefers-reduced-motion`.
+- **Visual Interaktif:** Poster editorial Home dengan ArcDock, monogram 3D `Yur.` interaktif (Three.js), peta konstelasi Tech Stack, linimasa Karya dan Pengalaman, arsip sertifikat folder 3D, serta terminal Kontak.
+- **Sinkronisasi Realtime GitHub + Backend Supabase:** Bagian Karya otomatis tersinkronisasi dengan repositori publik GitHub (`4Yurr`), sedangkan halaman `/admin` terhubung ke Supabase Auth, PostgreSQL (RLS), dan Storage untuk mengelola Pengalaman, Pencapaian, serta override Karya.
+- **Dwibahasa (ID / EN):** Pengalih bahasa langsung di navigasi atas.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Teknologi
+- **Frontend:** React 19, Vite, Tailwind CSS, Framer Motion, Three.js, React Icons
+- **Backend & Hosting:** Supabase (Auth, Postgres RLS, Storage), GitHub REST API, Vercel
 
-## Expanding the ESLint configuration
+## Menjalankan Secara Lokal
+```bash
+npm install
+cp .env.example .env
+# Isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY di .env
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Skema database, kebijakan RLS, dan bucket Storage tersedia di `supabase/schema.sql`.
